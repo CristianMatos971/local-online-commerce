@@ -1,0 +1,16 @@
+# Node
+node_modules/
+dist/
+.vite/
+
+# BACKEND STILL NOT STARTED
+
+# Env
+.env
+.env.*
+
+# OS / IDE
+.DS_Store
+.idea/
+.vscode/
+*.log
