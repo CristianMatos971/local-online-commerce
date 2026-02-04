@@ -2,8 +2,8 @@ import { Route, Routes } from "react-router-dom";
 import { HomePage } from "../pages/HomePage";
 import Cart from "../pages/CartPage";
 import Checkout from "../pages/CheckoutPage";
-import AdminLayout from "../pages/admin/AdminLayout";
-import AdminProducts from "../pages/admin/AdminProductsPage";
+import { AdminPage } from "../pages/admin/AdminPage";
+
 
 export function AppRouter() {
     return (
@@ -11,10 +11,8 @@ export function AppRouter() {
             <Route path="/" element={<HomePage />} />
             <Route path="/cart" element={<Cart />} />
             <Route path="/checkout" element={<Checkout />} />
+            <Route path="/admin" element={<AdminPage />} />
 
-            <Route path="/admin" element={<AdminLayout />}>
-                <Route path="products" element={<AdminProducts />} />
-            </Route>
         </Routes>
     )
 }
