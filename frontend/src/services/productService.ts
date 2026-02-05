@@ -1,54 +1,26 @@
+import { apiRequest } from "./api";
+import type { Product } from "../types/Product";
+import type { PaginationMeta } from "../types/Pagination";
 
-import type { Product } from "../types/Product"
-import type { PaginatedResponse } from "../types/PaginatedResponse"
-import { fakeDelay } from "./api"
+export type ProductResponse = {
+    products: Product[];
+    meta: PaginationMeta;
+};
 
+export const productService = {
+    // Fetch products for the Home Page
+    getAll: (params: { page: number; pageSize: number; search?: string }) => {
+        const query = new URLSearchParams({
+            // Subtract 1 because Spring is 0-indexed, but React is 1-indexed
+            page: (params.page - 1).toString(),
+            size: params.pageSize.toString(),
+            ...(params.search && { query: params.search })
+        });
+        return apiRequest<ProductResponse>(`/products?${query}`);
+    },
 
-// Simulated product database -- FOR NOW: NO api/backend calls
-
-
-const PRODUCTS: Product[] = Array.from({ length: 42 }).map((_, i) => ({
-    id: String(i + 1),
-    name: `Produto ${i + 1}`,
-    description: "Descrição do produto",
-    price: 50 + i * 3,
-    imageUrl: "assets/product-placeholder.png",
-    category: i % 2 === 0 ? "Tech" : "Home",
-    stock: 10,
-    createdAt: new Date().toISOString()
-}))
-
-type FetchProductsParams = {
-    page: number
-    pageSize: number
-    search?: string
-}
-
-export async function fetchProducts(
-    params: FetchProductsParams
-): Promise<PaginatedResponse<Product>> {
-
-    await fakeDelay()
-
-    const { page, pageSize, search } = params
-
-    const filtered = search
-        ? PRODUCTS.filter(p =>
-            p.name.toLowerCase().includes(search.toLowerCase()) ||
-            p.category.toLowerCase().includes(search.toLowerCase())
-        )
-        : PRODUCTS
-
-    const start = (page - 1) * pageSize
-    const end = start + pageSize
-
-    return {
-        data: filtered.slice(start, end),
-        meta: {
-            page,
-            size: pageSize,
-            totalItems: filtered.length,
-            totalPages: Math.ceil(filtered.length / pageSize)
-        }
+    // Fetch a single product by ID (for Details Page)
+    getById: (id: string) => {
+        return apiRequest<Product>(`/products/${id}`);
     }
-}
+};

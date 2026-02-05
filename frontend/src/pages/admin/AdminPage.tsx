@@ -4,12 +4,13 @@ import toast, { Toaster } from "react-hot-toast";
 import Pagination from "../../components/ui/Pagination";
 import { ProductFormModal } from "../../components/product/ProductFormModal";
 import type { Product } from "../../types/Product";
+import { adminService } from "../../services/adminService";
 
 type AdminTab = "products" | "orders";
 
 export function AdminPage() {
     const [activeTab, setActiveTab] = useState<AdminTab>("products");
-    const { products, meta, isLoading, setPage } = useProducts();
+    const { products, meta, isLoading, setPage, refresh } = useProducts();
 
     // Modal states
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -27,9 +28,19 @@ export function AdminPage() {
         setIsModalOpen(true);
     };
 
-    const handleDelete = (id: string) => {
-        if (window.confirm("Are you sure you want to delete this product?")) {
-            toast.error("Product deleted (simulation)");
+    const handleRefresh = () => {
+        refresh();
+    };
+
+    const handleDelete = async (id: string) => {
+        if (window.confirm("Você tem certeza que deseja deletar o produto?")) {
+            try {
+                await adminService.deleteProduct(id);
+                toast.success("Produto deletado!");
+                handleRefresh(); // Update the table
+            } catch (error) {
+                toast.error("Erro ao deletar.");
+            }
         }
     };
 
@@ -42,6 +53,7 @@ export function AdminPage() {
                 isOpen={isModalOpen}
                 onClose={() => setIsModalOpen(false)}
                 productToEdit={selectedProduct}
+                onSuccess={handleRefresh}
             />
 
             {/* Sidebar Desktop */}
@@ -109,7 +121,7 @@ export function AdminPage() {
                                         ) : products.map(p => (
                                             <tr key={p.id} className="border-b hover:bg-slate-50 transition">
                                                 <td className="p-4 flex items-center gap-3">
-                                                    <img src={p.imageUrl} alt="" className="w-10 h-10 rounded object-cover bg-slate-100" />
+                                                    <img src={p.imageUrls} alt="" className="w-10 h-10 rounded object-cover bg-slate-100" />
                                                     <div>
                                                         <p className="font-medium text-slate-800">{p.name}</p>
                                                         <p className="text-xs text-slate-400">Estoque: {p.stock}</p>

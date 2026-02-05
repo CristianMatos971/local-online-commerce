@@ -31,7 +31,9 @@ export function ProductCard({ product }: Props) {
         >
             <div className="w-full aspect-square rounded-lg overflow-hidden bg-slate-100">
                 <img
-                    src={product.imageUrl}
+                    src={product.imageUrls && product.imageUrls.length > 0
+                        ? product.imageUrls[0]
+                        : 'assets/produt-placeholder.png'} // Fallback for no image
                     alt={product.name}
                     className="w-full h-full object-cover"
                 />

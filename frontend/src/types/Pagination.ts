@@ -1,6 +1,6 @@
 export type PaginationMeta = {
     page: number
-    size: number
+    pageSize: number
     totalItems: number
     totalPages: number
 }

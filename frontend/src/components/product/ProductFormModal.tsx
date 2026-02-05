@@ -1,13 +1,16 @@
 import { useState, useEffect } from "react";
 import type { Product } from "../../types/Product";
+import { adminService } from "../../services/adminService";
+import toast from "react-hot-toast";
 
 type Props = {
     isOpen: boolean;
     onClose: () => void;
-    productToEdit?: Product | null; // if null, creating; otherwise, editing
+    productToEdit?: Product | null;
+    onSuccess: () => void; // Prop to refresh the list after save
 };
 
-export function ProductFormModal({ isOpen, onClose, productToEdit }: Props) {
+export function ProductFormModal({ isOpen, onClose, productToEdit, onSuccess }: Props) {
     const [name, setName] = useState("");
     const [price, setPrice] = useState("");
     const [description, setDescription] = useState("");
@@ -16,6 +19,7 @@ export function ProductFormModal({ isOpen, onClose, productToEdit }: Props) {
 
     const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
     const [previews, setPreviews] = useState<string[]>([]);
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     // Populate fields when editing or reset when creating
     useEffect(() => {
@@ -35,6 +39,39 @@ export function ProductFormModal({ isOpen, onClose, productToEdit }: Props) {
         setName(""); setPrice(""); setDescription(""); setCategory(""); setStock("1");
         setSelectedFiles([]);
         setPreviews([]);
+    };
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setIsSubmitting(true);
+
+        const formData = new FormData();
+        formData.append("name", name);
+        formData.append("price", price);
+        formData.append("description", description);
+        formData.append("category", category);
+        formData.append("stock", stock);
+        selectedFiles.forEach(file => formData.append("files", file));
+
+        try {
+            if (productToEdit) {
+                // Update existing
+                await adminService.updateProduct(productToEdit.id, formData);
+                toast.success("Produto atualizado com sucesso!");
+            } else {
+                // Create new
+                await adminService.createProduct(formData);
+                toast.success("Produto criado com sucesso!");
+            }
+
+            onSuccess(); // Trigger refresh on AdminPage
+            onClose();   // Close modal
+        } catch (error) {
+            toast.error("Erro ao adicionar produto. Cheque sua conexão com a internet.");
+            console.error(error);
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -66,22 +103,6 @@ export function ProductFormModal({ isOpen, onClose, productToEdit }: Props) {
         setPreviews(updatedPreviews);
     };
 
-    const handleSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
-        const formData = new FormData();
-        formData.append("name", name);
-        formData.append("price", price);
-        formData.append("description", description);
-        formData.append("category", category);
-        formData.append("stock", stock);
-
-        // Sending array of files
-        selectedFiles.forEach(file => formData.append("files", file));
-
-        console.log("Submitting with files:", selectedFiles);
-        onClose();
-    }
-
     if (!isOpen) return null;
 
     return (
@@ -91,7 +112,7 @@ export function ProductFormModal({ isOpen, onClose, productToEdit }: Props) {
                     <h3 className="text-xl font-bold text-slate-800">
                         {productToEdit ? "Edit Product" : "New Product"}
                     </h3>
-                    <button onClick={onClose} className="text-slate-400 hover:text-slate-600 text-2xl">&times;</button>
+                    <button onClick={onClose} disabled={isSubmitting} className="text-slate-400 hover:text-slate-600 text-2xl">&times;</button>
                 </header>
 
                 <form onSubmit={handleSubmit} className="p-6 space-y-4 overflow-y-auto">
@@ -173,11 +194,20 @@ export function ProductFormModal({ isOpen, onClose, productToEdit }: Props) {
                     </div>
 
                     <div className="flex gap-3 pt-4">
-                        <button type="button" onClick={onClose} className="flex-1 py-2 border rounded-lg font-medium hover:bg-slate-50 transition">
-                            Cancelar
+                        <button
+                            type="button"
+                            onClick={onClose}
+                            disabled={isSubmitting}
+                            className="flex-1 py-2 border rounded-lg font-medium hover:bg-slate-50 transition disabled:opacity-50"
+                        >
+                            Cancel
                         </button>
-                        <button type="submit" className="flex-1 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition">
-                            Salvar Produto
+                        <button
+                            type="submit"
+                            disabled={isSubmitting}
+                            className="flex-1 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition disabled:bg-blue-400"
+                        >
+                            {isSubmitting ? "Saving..." : "Save Product"}
                         </button>
                     </div>
                 </form>
