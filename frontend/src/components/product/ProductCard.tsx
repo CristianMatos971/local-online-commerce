@@ -1,15 +1,25 @@
 import { Link } from "react-router-dom"; // Importar o Link
 import type { Product } from "../../types/Product";
 import toast from 'react-hot-toast';
+import { useCart } from "../../context/CartContext";
 
 type Props = {
     product: Product
 }
 
 export function ProductCard({ product }: Props) {
+    const { addToCart } = useCart();
+    const PLACEHOLDER = '/assets/placeholder.png';
+
+    const displayImage = product.imageUrls && product.imageUrls.length > 0
+        ? product.imageUrls[0]
+        : PLACEHOLDER;
+
     const handleAdd = (e: React.MouseEvent) => {
         e.preventDefault(); // Stops add button to redirect to details page
         e.stopPropagation(); // Prevents the click from bubbling up to the Link
+
+        addToCart(product, 1);
 
         toast.success(`${product.name} adicionado ao carrinho!`, {
             position: "bottom-right",
@@ -24,9 +34,7 @@ export function ProductCard({ product }: Props) {
         >
             <div className="w-full aspect-square rounded-lg overflow-hidden bg-slate-100">
                 <img
-                    src={product.imageUrls && product.imageUrls.length > 0
-                        ? product.imageUrls[0]
-                        : 'assets/produt-placeholder.png'}
+                    src={displayImage}
                     alt={product.name}
                     className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
                 />

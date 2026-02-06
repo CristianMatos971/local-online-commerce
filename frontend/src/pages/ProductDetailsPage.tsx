@@ -1,15 +1,17 @@
-import { useState } from "react";
+import { use, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useProductDetails } from "../hooks/useProductDetails";
 import { Navbar } from "../components/layout/Navbar";
 import { Footer } from "../components/layout/Footer";
 import { ChevronLeft, ChevronRight, Minus, Plus, ShoppingCart, CreditCard } from "lucide-react";
 import toast, { Toaster } from "react-hot-toast"; // Importar Toaster
+import { useCart } from "../context/CartContext";
 
 export function ProductDetailsPage() {
     const { product, isLoading, error } = useProductDetails();
     const [selectedImage, setSelectedImage] = useState(0);
     const [quantity, setQuantity] = useState(1);
+    const { addToCart } = useCart();
     const navigate = useNavigate();
 
     const nextImage = () => {
@@ -32,7 +34,7 @@ export function ProductDetailsPage() {
     const handleAddToCart = () => {
         if (product) {
 
-            //TODO: add real logic of adding to cart
+            addToCart(product, quantity);
 
             toast.success(`${quantity}x ${product.name} adicionado ao carrinho!`, {
                 position: "bottom-right"
