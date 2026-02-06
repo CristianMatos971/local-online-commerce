@@ -60,10 +60,14 @@ public class ProductService {
     // Listing - paginated
     public Map<String, Object> findAll(int page, int size, String query) {
         PageRequest pageRequest = PageRequest.of(page, size);
+        Page<Product> productPage;
 
-        // TODO: implement search by query
-
-        Page<Product> productPage = productRepository.findAll(pageRequest);
+        if (query != null && !query.trim().isEmpty()) {
+            productPage = productRepository.findByNameContainingIgnoreCaseOrDescriptionContainingIgnoreCase(
+                    query, query, pageRequest);
+        } else {
+            productPage = productRepository.findAll(pageRequest);
+        }
 
         Map<String, Object> response = new HashMap<>();
         response.put("products", productMapper.toMinDTOList(productPage.getContent()));

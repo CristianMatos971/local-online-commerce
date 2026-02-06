@@ -30,7 +30,6 @@ export function useProducts() {
                         totalPages: responseData.totalPages
                     });
                 }
-                console.log("Fetched products:", res);
             })
             .catch(err => {
                 toast.error("API Error:", err);

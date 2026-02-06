@@ -3,7 +3,7 @@ export type Product = {
     name: string
     description: string
     price: number
-    imageUrls: string
+    imageUrls: string[]
     category: string
     stock: number
     createdAt?: string;

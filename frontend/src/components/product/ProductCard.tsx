@@ -1,14 +1,15 @@
-import type { Product } from "../../types/Product"
+import { Link } from "react-router-dom"; // Importar o Link
+import type { Product } from "../../types/Product";
 import toast from 'react-hot-toast';
 
 type Props = {
     product: Product
 }
+
 export function ProductCard({ product }: Props) {
-
-    const handleAdd = () => {
-        // Adding to cart logic
-
+    const handleAdd = (e: React.MouseEvent) => {
+        e.preventDefault(); // Stops add button to redirect to details page
+        e.stopPropagation(); // Prevents the click from bubbling up to the Link
 
         toast.success(`${product.name} adicionado ao carrinho!`, {
             position: "bottom-right",
@@ -17,30 +18,22 @@ export function ProductCard({ product }: Props) {
     };
 
     return (
-        <div
-            className="
-                bg-white
-                border
-                rounded-xl
-                p-3
-                flex flex-col
-                h-full
-                hover:shadow-md
-                transition
-            "
+        <Link
+            to={`/product/${product.id}`}
+            className="bg-white border rounded-xl p-3 flex flex-col h-full hover:shadow-md hover:border-blue-200 transition group"
         >
             <div className="w-full aspect-square rounded-lg overflow-hidden bg-slate-100">
                 <img
                     src={product.imageUrls && product.imageUrls.length > 0
                         ? product.imageUrls[0]
-                        : 'assets/produt-placeholder.png'} // Fallback for no image
+                        : 'assets/produt-placeholder.png'}
                     alt={product.name}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
                 />
             </div>
 
             <div className="flex flex-col gap-1 mt-2 flex-1">
-                <h3 className="font-semibold text-gray-800 text-sm line-clamp-1">
+                <h3 className="font-semibold text-gray-800 text-sm line-clamp-1 group-hover:text-blue-600 transition">
                     {product.name}
                 </h3>
 
@@ -54,20 +47,13 @@ export function ProductCard({ product }: Props) {
                     </span>
 
                     <button
-                        onClick={() => handleAdd()}
-                        className="
-                            text-xs
-                            px-3 py-1.5
-                            rounded-lg
-                            bg-blue-600
-                            text-white
-                            hover:bg-blue-700
-                        "
+                        onClick={handleAdd}
+                        className="text-xs px-3 py-1.5 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition z-10"
                     >
                         Add
                     </button>
                 </div>
             </div>
-        </div>
-    )
+        </Link>
+    );
 }

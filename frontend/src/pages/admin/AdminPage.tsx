@@ -58,7 +58,9 @@ export function AdminPage() {
 
             {/* Sidebar Desktop */}
             <aside className="hidden md:flex w-64 bg-slate-900 text-white flex-col">
-                <div className="p-6 font-bold text-xl border-b border-slate-800">LocalAdmin</div>
+                <a href="/">
+                    <div className="p-6 font-bold text-xl border-b border-slate-800">LocalAdmin</div>
+                </a>
                 <nav className="flex-1 p-4 flex flex-col gap-2">
                     <button
                         onClick={() => setActiveTab("products")}
@@ -121,14 +123,14 @@ export function AdminPage() {
                                         ) : products.map(p => (
                                             <tr key={p.id} className="border-b hover:bg-slate-50 transition">
                                                 <td className="p-4 flex items-center gap-3">
-                                                    <img src={p.imageUrls} alt="" className="w-10 h-10 rounded object-cover bg-slate-100" />
+                                                    <img src={p.imageUrls[0]} alt="" className="w-10 h-10 rounded object-cover bg-slate-100" />
                                                     <div>
                                                         <p className="font-medium text-slate-800">{p.name}</p>
                                                         <p className="text-xs text-slate-400">Estoque: {p.stock}</p>
                                                     </div>
                                                 </td>
                                                 <td className="p-4 text-slate-600 hidden sm:table-cell">
-                                                    <span className="bg-slate-100 px-2 py-1 rounded text-xs">{p.category || "General"}</span>
+                                                    <span className="bg-slate-100 px-2 py-1 rounded text-xs">{p.category || "Geral"}</span>
                                                 </td>
                                                 <td className="p-4 text-slate-600 font-medium">R$ {p.price.toFixed(2)}</td>
                                                 <td className="p-4 text-right">
