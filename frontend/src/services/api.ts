@@ -1,29 +1,42 @@
-// services/api.ts
-
-// In the future, this will come from import.meta.env.VITE_API_URL
-const BASE_URL = "http://localhost:8080/api";
+const BASE_URL = "http://localhost:8080";
 
 export async function apiRequest<T>(
     endpoint: string,
     options?: RequestInit
 ): Promise<T> {
+    const token = localStorage.getItem('@LocalCommerce:token');
+
+    const headers: HeadersInit = {
+        ...(options?.body instanceof FormData
+            ? {}
+            : { "Content-Type": "application/json" }),
+        ...options?.headers,
+    };
+
+    // Inputs token it it exists
+    if (token) {
+        (headers as any)["Authorization"] = `Bearer ${token}`;
+    }
+
     const response = await fetch(`${BASE_URL}${endpoint}`, {
         ...options,
-        headers: {
-            // If it's not FormData (upload), we set JSON headers
-            ...(options?.body instanceof FormData
-                ? {}
-                : { "Content-Type": "application/json" }),
-            ...options?.headers,
-        },
+        headers,
     });
 
     if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.message || "Something went wrong with the request");
+        const errorText = await response.text();
+        let errorMessage = "Erro na requisição";
+        try {
+            const errorJson = JSON.parse(errorText);
+            errorMessage = errorJson.message || errorMessage;
+        } catch {
+            errorMessage = errorText || errorMessage;
+        }
+        throw new Error(errorMessage);
     }
 
-    if (response.status === 204) {
+    const contentType = response.headers.get("content-type");
+    if (response.status === 204 || !contentType || !contentType.includes("application/json")) {
         return null as T;
     }
 

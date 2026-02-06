@@ -3,7 +3,9 @@ node_modules/
 dist/
 .vite/
 
-# BACKEND STILL NOT STARTED
+target/
+*.class
+.mvn/
 
 # Env
 .env
@@ -16,3 +18,4 @@ dist/
 *.log
 
 helpertext.md
+

@@ -4,17 +4,20 @@ import { ProductDetailsPage } from "../pages/ProductDetailsPage";
 import Cart from "../pages/CartPage";
 import Checkout from "../pages/CheckoutPage";
 import { AdminPage } from "../pages/admin/AdminPage";
+import { RegisterPage } from "../pages/auth/RegisterPage";
+import { LoginPage } from "../pages/auth/LoginPage";
 
 
 export function AppRouter() {
     return (
         <Routes>
             <Route path="/" element={<HomePage />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
             <Route path="/product/:id" element={<ProductDetailsPage />} />
             <Route path="/cart" element={<Cart />} />
             <Route path="/checkout" element={<Checkout />} />
             <Route path="/admin" element={<AdminPage />} />
-
         </Routes>
     )
 }

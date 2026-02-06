@@ -16,11 +16,11 @@ export const productService = {
             size: params.pageSize.toString(),
             ...(params.search && { query: params.search })
         });
-        return apiRequest<ProductResponse>(`/products?${query}`);
+        return apiRequest<ProductResponse>(`/api/products?${query}`);
     },
 
     // Fetch a single product by ID (for Details Page)
     getById: (id: string) => {
-        return apiRequest<Product>(`/products/${id}`);
+        return apiRequest<Product>(`/api/products/${id}`);
     }
 };
