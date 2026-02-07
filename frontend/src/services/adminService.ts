@@ -4,7 +4,7 @@ import type { Product } from "../types/Product";
 export const adminService = {
     // Create product (Receives FormData due to Images)
     createProduct: (formData: FormData) => {
-        return apiRequest<Product>("/admin/products", {
+        return apiRequest<Product>("/api/admin/products", {
             method: "POST",
             body: formData,
         });
@@ -12,7 +12,7 @@ export const adminService = {
 
     // Update product
     updateProduct: (id: string, formData: FormData) => {
-        return apiRequest<Product>(`/admin/products/${id}`, {
+        return apiRequest<Product>(`/api/admin/products/${id}`, {
             method: "PUT",
             body: formData,
         });
@@ -20,13 +20,13 @@ export const adminService = {
 
     // Delete product
     deleteProduct: (id: string) => {
-        return apiRequest<void>(`/admin/products/${id}`, {
+        return apiRequest<void>(`/api/admin/products/${id}`, {
             method: "DELETE",
         });
     },
 
     // Fetch orders (Future implementation)
     getOrders: () => {
-        return apiRequest<any[]>("/admin/orders");
+        return apiRequest<any[]>("/api/admin/orders");
     }
 };

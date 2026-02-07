@@ -23,6 +23,15 @@ export async function apiRequest<T>(
         headers,
     });
 
+    if (response.status === 401) {
+        localStorage.removeItem('@LocalCommerce:token');
+        localStorage.removeItem('@LocalCommerce:user');
+
+        if (!window.location.pathname.includes('/login')) {
+            window.location.href = '/login?expired=true';
+        }
+    }
+
     if (!response.ok) {
         const errorText = await response.text();
         let errorMessage = "Erro na requisição";

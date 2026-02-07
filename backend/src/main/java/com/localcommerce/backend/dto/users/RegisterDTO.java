@@ -1,4 +1,10 @@
 package com.localcommerce.backend.dto.users;
 
-public record RegisterDTO(String email, String password) {
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
+public record RegisterDTO(
+        @NotBlank @Email String email,
+        @NotBlank @Size(min = 6) String password) {
 }

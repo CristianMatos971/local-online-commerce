@@ -1,7 +1,7 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import type { ReactNode } from 'react';
 import { apiRequest } from '../services/api';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import toast from 'react-hot-toast';
 
 interface User {
@@ -24,6 +24,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const [user, setUser] = useState<User | null>(null);
     const [loading, setLoading] = useState(true);
     const navigate = useNavigate();
+    const location = useLocation();
+
+    useEffect(() => {
+        const token = localStorage.getItem('@LocalCommerce:token');
+        const storagedUser = localStorage.getItem('@LocalCommerce:user');
+
+        if (token && storagedUser) {
+            setUser(JSON.parse(storagedUser));
+        }
+        setLoading(false);
+
+        // Checking expired session
+        const searchParams = new URLSearchParams(location.search);
+        if (searchParams.get('expired') === 'true') {
+            toast.error('Sua sessão expirou. Por favor, entre novamente.', {
+                id: 'session-expired',
+            });
+
+            navigate(location.pathname, { replace: true });
+        }
+    }, [location, navigate]);
 
     useEffect(() => {
         const token = localStorage.getItem('@LocalCommerce:token');
@@ -68,7 +89,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             localStorage.setItem('@LocalCommerce:user', JSON.stringify(userData));
 
             setUser(userData);
-            toast.success('Logged in successfully!');
+            toast.success('Você logou na sua conta com Sucesso!');
             navigate('/');
         } catch (error: any) {
             toast.error(error.message || 'Failed to autenticate. Please check your credentials and try again.');
@@ -80,7 +101,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         localStorage.removeItem('@LocalCommerce:user');
         setUser(null);
         navigate('/login');
-        toast.success('Session closed successfully!');
+        toast.success('Você saiu da sua conta com sucesso!');
     };
 
     return (

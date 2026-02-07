@@ -47,7 +47,7 @@ export function Navbar() {
                                     className="p-2 hover:bg-blue-800 rounded-xl transition-colors"
                                     title="Painel Admin"
                                 >
-                                    <Settings size={22} className="text-blue-400" />
+                                    <span className="">Painel de Admin </span>
                                 </Link>
                             )}
 

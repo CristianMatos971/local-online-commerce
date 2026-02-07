@@ -50,7 +50,7 @@ public class AuthenticationController {
         User newUser = new User(data.email(), encryptedPassword, UserRole.USER);
 
         this.userRepository.save(newUser);
-        return ResponseEntity.ok().build();
+        return ResponseEntity.created(null).build();
     }
 
 }
