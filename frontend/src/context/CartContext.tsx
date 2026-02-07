@@ -2,6 +2,7 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { Product } from '../types/Product';
+import toast from 'react-hot-toast';
 
 interface CartItem extends Product {
     quantity: number;
@@ -39,7 +40,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
                         : item
                 );
             }
-            return [...prevCart, { ...product, quantity }];
+            return [...prevCart, { ...product, quantity: Math.min(quantity, product.stock) }];
         });
     };
 
@@ -48,12 +49,19 @@ export function CartProvider({ children }: { children: ReactNode }) {
     };
 
     const updateQuantity = (productId: string, quantity: number) => {
-        if (quantity <= 0) return;
-        setCart(prevCart => prevCart.map(item =>
-            item.id === productId ? { ...item, quantity } : item
-        ));
-    };
+        setCart(prevCart => prevCart.map(item => {
+            if (item.id === productId) {
+                const validatedQuantity = Math.max(1, Math.min(quantity, item.stock));
 
+                if (quantity > item.stock) {
+                    toast.error(`Desculpe, temos apenas ${item.stock} unidades em estoque.`);
+                }
+
+                return { ...item, quantity: validatedQuantity };
+            }
+            return item;
+        }));
+    };
     const clearCart = () => setCart([]);
 
     const cartTotalPrice = cart.reduce((acc, item) => acc + (item.price * item.quantity), 0);
