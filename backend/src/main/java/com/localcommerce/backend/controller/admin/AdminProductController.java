@@ -1,6 +1,5 @@
 package com.localcommerce.backend.controller.admin;
 
-import com.localcommerce.backend.domain.product.Product;
 import com.localcommerce.backend.dto.product.ProductResponseDTO;
 import com.localcommerce.backend.service.ProductService;
 import org.springframework.http.HttpStatus;

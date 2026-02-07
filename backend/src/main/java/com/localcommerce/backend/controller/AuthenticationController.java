@@ -2,6 +2,7 @@ package com.localcommerce.backend.controller;
 
 import com.localcommerce.backend.domain.user.*;
 import com.localcommerce.backend.dto.users.AuthenticationDTO;
+import com.localcommerce.backend.dto.users.CompleteProfileDTO;
 import com.localcommerce.backend.dto.users.LoginResponseDTO;
 import com.localcommerce.backend.dto.users.RegisterDTO;
 import com.localcommerce.backend.service.auth.TokenService;
@@ -11,7 +12,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -37,20 +40,45 @@ public class AuthenticationController {
         var user = (User) auth.getPrincipal();
         var token = tokenService.generateToken(user);
 
-        return ResponseEntity.ok(new LoginResponseDTO(token, user.getRole().name()));
+        return ResponseEntity.ok(new LoginResponseDTO(token, user.getRole().name(), user.isProfileComplete()));
     }
 
     @PostMapping("/register")
-    public ResponseEntity<Void> register(@RequestBody @Valid RegisterDTO data) {
+    public ResponseEntity<LoginResponseDTO> register(@RequestBody @Valid RegisterDTO data) {
         if (this.userRepository.findByEmail(data.email()) != null) {
             return ResponseEntity.badRequest().build();
         }
 
         String encryptedPassword = new BCryptPasswordEncoder().encode(data.password());
-        User newUser = new User(data.email(), encryptedPassword, UserRole.USER);
 
+        User newUser = new User(data.email(), encryptedPassword, UserRole.USER);
         this.userRepository.save(newUser);
-        return ResponseEntity.created(null).build();
+
+        var token = tokenService.generateToken(newUser);
+
+        // returns token, meaning that after a successful registration, the user is
+        // automatically logged in
+        return ResponseEntity.ok(new LoginResponseDTO(token, newUser.getRole().name(), newUser.isProfileComplete()));
+    }
+
+    @PatchMapping("/complete-profile")
+    public ResponseEntity<Void> completeProfile(@RequestBody @Valid CompleteProfileDTO data) {
+        var auth = SecurityContextHolder.getContext().getAuthentication();
+        User user = (User) auth.getPrincipal();
+
+        // Update database with new profile information
+        user.setFullName(data.fullName());
+        user.setPhone(data.phone());
+        user.setCep(data.cep());
+        user.setAddress(data.address());
+        user.setNumber(data.number());
+        user.setNeighborhood(data.neighborhood());
+        user.setCity(data.city());
+        user.setState(data.state());
+        user.setComplement(data.complement());
+
+        this.userRepository.save(user);
+        return ResponseEntity.ok().build();
     }
 
 }

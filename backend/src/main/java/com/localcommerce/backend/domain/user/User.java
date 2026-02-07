@@ -32,10 +32,25 @@ public class User implements UserDetails {
     @Enumerated(EnumType.STRING)
     private UserRole role;
 
+    // Optional fields for user profile
+    private String fullName;
+    private String phone;
+    private String cep;
+    private String address;
+    private String number;
+    private String neighborhood;
+    private String city;
+    private String state;
+    private String complement;
+
     public User(String email, String password, UserRole role) {
         this.email = email;
         this.password = password;
         this.role = role;
+    }
+
+    public boolean isProfileComplete() {
+        return fullName != null && phone != null && cep != null && address != null;
     }
 
     @Override

@@ -7,6 +7,18 @@ import toast from 'react-hot-toast';
 interface User {
     email: string;
     role: 'ADMIN' | 'USER';
+    isComplete: boolean;
+
+    //Complete profile fields
+    fullName?: string;
+    phone?: string;
+    cep?: string;
+    address?: string;
+    city?: string;
+    state?: string;
+    number?: string;
+    neighborhood?: string;
+    complement?: string;
 }
 
 interface AuthContextData {
@@ -14,6 +26,7 @@ interface AuthContextData {
     isAuthenticated: boolean;
     login: (email: string, password: string) => Promise<void>;
     register: (email: string, password: string) => Promise<void>;
+    updateUser: (data: Partial<User>) => void;
     logout: () => void;
     loading: boolean;
 }
@@ -26,6 +39,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const navigate = useNavigate();
     const location = useLocation();
 
+    // Sincronização inicial e checagem de expiração
     useEffect(() => {
         const token = localStorage.getItem('@LocalCommerce:token');
         const storagedUser = localStorage.getItem('@LocalCommerce:user');
@@ -35,46 +49,53 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
         setLoading(false);
 
-        // Checking expired session
         const searchParams = new URLSearchParams(location.search);
         if (searchParams.get('expired') === 'true') {
-            toast.error('Sua sessão expirou. Por favor, entre novamente.', {
-                id: 'session-expired',
-            });
-
+            toast.error('Sua sessão expirou. Por favor, entre novamente.', { id: 'session-expired' });
             navigate(location.pathname, { replace: true });
         }
     }, [location, navigate]);
 
-    useEffect(() => {
-        const token = localStorage.getItem('@LocalCommerce:token');
-        const storagedUser = localStorage.getItem('@LocalCommerce:user');
-
-        if (token && storagedUser) {
-            setUser(JSON.parse(storagedUser));
+    // Updating local user after patching complete-profile
+    const updateUser = (data: Partial<User>) => {
+        if (user) {
+            const updatedUser = { ...user, ...data, isComplete: true };
+            localStorage.setItem('@LocalCommerce:user', JSON.stringify(updatedUser));
+            setUser(updatedUser);
         }
-        setLoading(false);
-    }, []);
+    };
 
     const register = async (email: string, password: string) => {
         try {
-            await apiRequest('/auth/register', {
-                method: 'POST',
-                body: JSON.stringify({ email, password })
-            });
+            const response = await apiRequest<{ token: string, role: 'ADMIN' | 'USER', profileComplete: boolean }>(
+                '/auth/register',
+                {
+                    method: 'POST',
+                    body: JSON.stringify({ email, password })
+                }
+            );
 
-            toast.success("Conta criada! Agora você já pode entrar.");
-            setTimeout(() => navigate('/login'), 2000);
+            const userData: User = {
+                email,
+                role: response.role,
+                isComplete: response.profileComplete
+            };
+
+            localStorage.setItem('@LocalCommerce:token', response.token);
+            localStorage.setItem('@LocalCommerce:user', JSON.stringify(userData));
+            setUser(userData);
+
+            toast.success("Conta criada! Agora, complete seu perfil.");
+            navigate('/complete-profile');
         } catch (error: any) {
-            toast.error(error.message || 'Erro ao criar conta. Tente outro e-mail.');
+            toast.error(error.message || 'Erro ao criar conta.');
             throw error;
         }
     };
 
     const login = async (email: string, password: string) => {
         try {
-            // Call to enpoint auth/login to get token and user role
-            const response = await apiRequest<{ token: string, role: 'ADMIN' | 'USER' }>(
+            const response = await apiRequest<{ token: string, role: 'ADMIN' | 'USER', profileComplete: boolean }>(
                 '/auth/login',
                 {
                     method: 'POST',
@@ -82,17 +103,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 }
             );
 
-            const { token, role } = response;
-            const userData: User = { email, role };
+            const userData: User = {
+                email,
+                role: response.role,
+                isComplete: response.profileComplete
+            };
 
-            localStorage.setItem('@LocalCommerce:token', token);
+            localStorage.setItem('@LocalCommerce:token', response.token);
             localStorage.setItem('@LocalCommerce:user', JSON.stringify(userData));
-
             setUser(userData);
-            toast.success('Você logou na sua conta com Sucesso!');
+
+            toast.success('Login realizado com sucesso!');
             navigate('/');
         } catch (error: any) {
-            toast.error(error.message || 'Failed to autenticate. Please check your credentials and try again.');
+            toast.error(error.message || 'Erro na autenticação.');
         }
     };
 
@@ -101,11 +125,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         localStorage.removeItem('@LocalCommerce:user');
         setUser(null);
         navigate('/login');
-        toast.success('Você saiu da sua conta com sucesso!');
+        toast.success('Você saiu da conta.');
     };
 
     return (
-        <AuthContext.Provider value={{ user, isAuthenticated: !!user, login, register, logout, loading }}>
+        <AuthContext.Provider value={{ user, isAuthenticated: !!user, login, register, logout, loading, updateUser }}>
             {children}
         </AuthContext.Provider>
     );

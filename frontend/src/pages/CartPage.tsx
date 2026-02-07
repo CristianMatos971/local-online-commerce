@@ -3,10 +3,44 @@ import { Link, useNavigate } from "react-router-dom";
 import { Trash2, Minus, Plus, ChevronLeft, ShoppingBag } from "lucide-react";
 import { Navbar } from "../components/layout/Navbar";
 import { Footer } from "../components/layout/Footer";
+import { useAuth } from "../context/AuthContext";
+import toast from "react-hot-toast";
 
 export default function CartPage() {
     const { cart, removeFromCart, updateQuantity, cartTotalPrice } = useCart();
+    const { user, isAuthenticated } = useAuth();
     const navigate = useNavigate();
+
+    const handleCheckout = () => {
+
+        const storagedUser = localStorage.getItem('@LocalCommerce:user');
+        const guestUser = storagedUser ? JSON.parse(storagedUser) : null;
+        const isProfileComplete = user?.isComplete || guestUser?.isComplete;
+
+        if (isAuthenticated && isProfileComplete) {
+            navigate("/checkout");
+            return;
+        }
+
+        if (isAuthenticated && !isProfileComplete) {
+            toast.error("Precisamos de seus dados de entrega antes do pagamento.");
+            navigate("/complete-profile?redirect=/checkout");
+            return;
+        }
+
+        if (!isAuthenticated) {
+            if (isProfileComplete) {
+                navigate("/checkout");
+            } else {
+                toast.error("Adicione os dados de entrega antes de finalizar a compra.");
+                navigate("/complete-profile?redirect=/checkout");
+            }
+            return;
+        }
+
+        // Safety fallback
+        navigate("/checkout");
+    };
 
     if (cart.length === 0) {
         return (
@@ -85,7 +119,7 @@ export default function CartPage() {
                                 </div>
                             </div>
 
-                            <button onClick={() => navigate('/checkout')} className="w-full bg-blue-600 text-white py-4 rounded-2xl font-black text-lg hover:bg-blue-700 transition shadow-lg shadow-blue-100">
+                            <button onClick={() => handleCheckout()} className="w-full bg-blue-600 text-white py-4 rounded-2xl font-black text-lg hover:bg-blue-700 transition shadow-lg shadow-blue-100">
                                 Finalizar Compra
                             </button>
 

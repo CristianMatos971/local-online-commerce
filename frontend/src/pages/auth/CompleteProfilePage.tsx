@@ -1,0 +1,225 @@
+import { useState, useEffect } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
+import { apiRequest } from "../../services/api";
+import { MapPin, Phone, User, Home, ArrowRight, Mail } from "lucide-react";
+import { Navbar } from "../../components/layout/Navbar";
+import { Footer } from "../../components/layout/Footer";
+import { useAuth } from "../../context/AuthContext";
+import toast from "react-hot-toast";
+
+export function CompleteProfilePage() {
+    const navigate = useNavigate();
+    const location = useLocation();
+    const { user, isAuthenticated, updateUser } = useAuth();
+    const [isLoading, setIsLoading] = useState(false);
+
+    const redirectPath = new URLSearchParams(location.search).get("redirect") || "/";
+
+    // Form state including email
+    const [formData, setFormData] = useState({
+        email: "",
+        fullName: "",
+        phone: "",
+        cep: "",
+        address: "",
+        number: "",
+        city: "",
+        state: "",
+        neighborhood: "",
+        complement: ""
+    });
+
+    // Initial load logic - Pre-fill depends on authentication status or localStorage for guests
+    useEffect(() => {
+        if (isAuthenticated && user) {
+            setFormData(prev => ({
+                ...prev,
+                email: user.email,
+                fullName: user.fullName || "",
+                phone: user.phone || "",
+                cep: user.cep || "",
+                address: user.address || "",
+                number: user.number || "",
+                city: user.city || "",
+                state: user.state || "",
+                neighborhood: user.neighborhood || "",
+                complement: user.complement || ""
+            }));
+        } else {
+            const savedData = localStorage.getItem('@LocalCommerce:user');
+            if (savedData) {
+                const parsed = JSON.parse(savedData);
+                setFormData(prev => ({ ...prev, ...parsed }));
+            }
+        }
+    }, [isAuthenticated, user, navigate]);
+
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const { name, value } = e.target;
+
+        // Logic to allow only numbers in the CEP field
+        if (name === "cep") {
+            const onlyNumbers = value.replace(/\D/g, "");
+            setFormData(prev => ({ ...prev, [name]: onlyNumbers }));
+            return;
+        }
+
+        setFormData(prev => ({ ...prev, [name]: value }));
+    };
+
+    async function handleSubmit(e: React.FormEvent) {
+        e.preventDefault();
+        setIsLoading(true);
+
+        try {
+            if (isAuthenticated) {
+                // Logged User - Synchronize with Backend
+                await apiRequest("/auth/complete-profile", {
+                    method: "PATCH",
+                    body: JSON.stringify(formData),
+                });
+                updateUser(formData); // Updates global state and localStorage
+            } else {
+                // Visitor - Only persist locally for Checkout to read
+                const guestData = { ...formData, role: 'USER', isComplete: true };
+                localStorage.setItem('@LocalCommerce:user', JSON.stringify(guestData));
+            }
+
+            toast.success("Informações salvas com sucesso!");
+            navigate(redirectPath);
+        } catch (error: any) {
+            toast.error(error.message || "Erro salvando informações.");
+        } finally {
+            setIsLoading(false);
+        }
+    }
+
+    return (
+        <div className="flex flex-col min-h-screen bg-slate-200">
+            <Navbar />
+
+            <main className="flex-grow flex items-center justify-center px-4 py-12">
+                <div className="max-w-2xl w-full bg-white rounded-2xl shadow-2xl p-8 border border-slate-300">
+                    <div className="text-center mb-8">
+                        <div className="bg-blue-600/10 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 border border-blue-200">
+                            <MapPin className="text-blue-600" size={32} />
+                        </div>
+                        <h2 className="text-2xl font-bold text-slate-900">Informações para a entrega</h2>
+                        <p className="text-slate-500 text-sm">
+                            {isAuthenticated
+                                ? "Atualize seu endereço e dados essenciais para a entrega."
+                                : "Preencha os detalhes abaixo para finalizar seu pedido."}
+                        </p>
+                    </div>
+
+                    <form onSubmit={handleSubmit} className="space-y-6">
+                        {/* Email Field: Locked if logged in, editable if visitor */}
+                        <div>
+                            <label className="block text-sm font-semibold text-slate-700 mb-2">Email para contato *</label>
+                            <div className="relative">
+                                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+                                <input
+                                    name="email"
+                                    required
+                                    type="email"
+                                    disabled={isAuthenticated}
+                                    placeholder="your@email.com"
+                                    className={`input-field pl-10 ${isAuthenticated ? 'bg-slate-100 cursor-not-allowed opacity-70' : ''}`}
+                                    value={formData.email}
+                                    onChange={handleChange}
+                                />
+                            </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label className="block text-sm font-semibold text-slate-700 mb-2">Nome Completo *</label>
+                                <div className="relative">
+                                    <User className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+                                    <input name="fullName" required placeholder="Ex: John Doe" className="input-field pl-10" value={formData.fullName} onChange={handleChange} />
+                                </div>
+                            </div>
+                            <div>
+                                <label className="block text-sm font-semibold text-slate-700 mb-2">Telefone *</label>
+                                <div className="relative">
+                                    <Phone className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+                                    <input name="phone" required placeholder="119XXXXXXXX" className="input-field pl-10" value={formData.phone} onChange={handleChange} />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div>
+                                <label className="block text-sm font-semibold text-slate-700 mb-2">Cep (Somente números) *</label>
+                                <input name="cep" required maxLength={8} placeholder="00000000" className="input-field" value={formData.cep} onChange={handleChange} />
+                            </div>
+                            <div className="md:col-span-2">
+                                <label className="block text-sm font-semibold text-slate-700 mb-2">Endereço *</label>
+                                <div className="relative">
+                                    <Home className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+                                    <input name="address" required placeholder="Street, Avenue..." className="input-field pl-10" value={formData.address} onChange={handleChange} />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            <div>
+                                <label className="block text-sm font-semibold text-slate-700 mb-2">Número *</label>
+                                <input name="number" required placeholder="123" className="input-field" value={formData.number} onChange={handleChange} />
+                            </div>
+                            <div className="md:col-span-2">
+                                <label className="block text-sm font-semibold text-slate-700 mb-2">Bairro</label>
+                                <input name="neighborhood" placeholder="Downtown" className="input-field" value={formData.neighborhood} onChange={handleChange} />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-semibold text-slate-700 mb-2">Estado *</label>
+                                <input name="state" required maxLength={2} placeholder="SP" className="input-field uppercase" value={formData.state} onChange={handleChange} />
+                            </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label className="block text-sm font-semibold text-slate-700 mb-2">Cidade *</label>
+                                <input name="city" required placeholder="Your City" className="input-field" value={formData.city} onChange={handleChange} />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-semibold text-slate-700 mb-2">Complemento</label>
+                                <input name="complement" placeholder="Apt, Block..." className="input-field" value={formData.complement} onChange={handleChange} />
+                            </div>
+                        </div>
+
+                        <button
+                            type="submit"
+                            disabled={isLoading}
+                            className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl shadow-lg transition duration-200 disabled:opacity-50 flex justify-center items-center gap-2"
+                        >
+                            {isLoading ? "Processing..." : redirectPath.includes('checkout') ? "Proceed to Payment" : "Save Profile"}
+                            {!isLoading && <ArrowRight size={20} />}
+                        </button>
+                    </form>
+                </div>
+            </main>
+            <Footer />
+            <style>{`
+                .input-field {
+                    width: 100%;
+                    padding: 0.5rem 0.75rem;
+                    background-color: #f8fafc;
+                    border: 1px solid #e2e8f0;
+                    border-radius: 0.5rem;
+                    outline: none;
+                    transition: all 0.2s;
+                    color: #0f172a;
+                }
+                .input-field:focus {
+                    border-color: #2563eb;
+                    background-color: #ffffff;
+                }
+                /* Ensures icons don't overlap text when pl-10 is used */
+                .relative .input-field.pl-10 {
+                    padding-left: 2.75rem;
+                }
+            `}</style>
+        </div>
+    );
+}

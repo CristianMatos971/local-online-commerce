@@ -6,6 +6,7 @@ import Checkout from "../pages/CheckoutPage";
 import { AdminPage } from "../pages/admin/AdminPage";
 import { RegisterPage } from "../pages/auth/RegisterPage";
 import { LoginPage } from "../pages/auth/LoginPage";
+import { CompleteProfilePage } from "../pages/auth/CompleteProfilePage";
 import { ProtectedRoute } from "../components/auth/ProtectedRoute";
 
 
@@ -15,6 +16,7 @@ export function AppRouter() {
             <Route path="/" element={<HomePage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
+            <Route path="/complete-profile" element={<CompleteProfilePage />} />
             <Route path="/product/:id" element={<ProductDetailsPage />} />
             <Route path="/cart" element={<Cart />} />
             <Route path="/checkout" element={<Checkout />} />
