@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import type { ReactNode } from 'react';
 import { apiRequest } from '../services/api';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -20,7 +20,6 @@ interface User {
     neighborhood?: string;
     complement?: string;
 }
-
 interface AuthContextData {
     user: User | null;
     isAuthenticated: boolean;
@@ -34,34 +33,79 @@ interface AuthContextData {
 const AuthContext = createContext<AuthContextData>({} as AuthContextData);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-    const [user, setUser] = useState<User | null>(null);
+
+    const [user, setUser] = useState<User | null>(() => {
+        const storagedUser = localStorage.getItem('@LocalCommerce:user');
+        return storagedUser ? JSON.parse(storagedUser) : null;
+    });
     const [loading, setLoading] = useState(true);
+
     const navigate = useNavigate();
     const location = useLocation();
 
-    // Sincronização inicial e checagem de expiração
+    const logout = useCallback(() => {
+        localStorage.removeItem('@LocalCommerce:token');
+        localStorage.removeItem('@LocalCommerce:user');
+        setUser(null);
+        if (!location.pathname.includes('/login')) {
+            navigate('/login');
+        }
+    }, [navigate, location.pathname]);
+
     useEffect(() => {
-        const token = localStorage.getItem('@LocalCommerce:token');
-        const storagedUser = localStorage.getItem('@LocalCommerce:user');
+        const validateSession = async () => {
+            const token = localStorage.getItem('@LocalCommerce:token');
 
-        if (token && storagedUser) {
-            setUser(JSON.parse(storagedUser));
-        }
-        setLoading(false);
+            if (token) {
+                try {
+                    const freshUser = await apiRequest<User>('/auth/me');
+                    setUser(freshUser);
+                    localStorage.setItem('@LocalCommerce:user', JSON.stringify(freshUser));
+                } catch (error) {
+                    console.error("Session validation failed");
+                }
+            }
+            setLoading(false);
+        };
 
-        const searchParams = new URLSearchParams(location.search);
-        if (searchParams.get('expired') === 'true') {
+        validateSession();
+    }, []);
+
+    useEffect(() => {
+        const handleAuthLogout = () => {
+            logout();
             toast.error('Sua sessão expirou. Por favor, entre novamente.', { id: 'session-expired' });
-            navigate(location.pathname, { replace: true });
-        }
-    }, [location, navigate]);
+        };
 
-    // Updating local user after patching complete-profile
-    const updateUser = (data: Partial<User>) => {
-        if (user) {
-            const updatedUser = { ...user, ...data, isComplete: true };
-            localStorage.setItem('@LocalCommerce:user', JSON.stringify(updatedUser));
-            setUser(updatedUser);
+        window.addEventListener('auth-logout', handleAuthLogout);
+        return () => window.removeEventListener('auth-logout', handleAuthLogout);
+    }, [logout]);
+
+    const login = async (email: string, password: string) => {
+        try {
+            const response = await apiRequest<{ token: string, role: 'ADMIN' | 'USER', profileComplete: boolean }>(
+                '/auth/login',
+                {
+                    method: 'POST',
+                    body: JSON.stringify({ email, password })
+                }
+            );
+
+            const userData: User = {
+                email,
+                role: response.role,
+                isComplete: response.profileComplete
+            };
+
+            localStorage.setItem('@LocalCommerce:token', response.token);
+            localStorage.setItem('@LocalCommerce:user', JSON.stringify(userData));
+            setUser(userData);
+
+            toast.success('Bem-vindo de volta!');
+            navigate('/');
+        } catch (error: any) {
+            toast.error(error.message || 'Erro na autenticação.');
+            throw error;
         }
     };
 
@@ -85,7 +129,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             localStorage.setItem('@LocalCommerce:user', JSON.stringify(userData));
             setUser(userData);
 
-            toast.success("Conta criada! Agora, complete seu perfil.");
+            toast.success("Conta criada! Complete seu perfil para continuar.");
             navigate('/complete-profile');
         } catch (error: any) {
             toast.error(error.message || 'Erro ao criar conta.');
@@ -93,39 +137,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
     };
 
-    const login = async (email: string, password: string) => {
-        try {
-            const response = await apiRequest<{ token: string, role: 'ADMIN' | 'USER', profileComplete: boolean }>(
-                '/auth/login',
-                {
-                    method: 'POST',
-                    body: JSON.stringify({ email, password })
-                }
-            );
-
-            const userData: User = {
-                email,
-                role: response.role,
-                isComplete: response.profileComplete
-            };
-
-            localStorage.setItem('@LocalCommerce:token', response.token);
-            localStorage.setItem('@LocalCommerce:user', JSON.stringify(userData));
-            setUser(userData);
-
-            toast.success('Login realizado com sucesso!');
-            navigate('/');
-        } catch (error: any) {
-            toast.error(error.message || 'Erro na autenticação.');
+    const updateUser = (data: Partial<User>) => {
+        if (user) {
+            const updatedUser = { ...user, ...data, isComplete: true };
+            localStorage.setItem('@LocalCommerce:user', JSON.stringify(updatedUser));
+            setUser(updatedUser);
         }
-    };
-
-    const logout = () => {
-        localStorage.removeItem('@LocalCommerce:token');
-        localStorage.removeItem('@LocalCommerce:user');
-        setUser(null);
-        navigate('/login');
-        toast.success('Você saiu da conta.');
     };
 
     return (

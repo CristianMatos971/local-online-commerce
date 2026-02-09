@@ -1,16 +1,32 @@
 import { apiRequest } from "./api";
 import type { Product } from "../types/Product";
+import type { Order } from "../types/Order"; // Assuming Order is actually your OrderResponseDTO
+import type { PaginatedResponse } from "../types/PaginatedResponse";
 
 export const adminService = {
-    // Create product (Receives FormData due to Images)
+    // --- PRODUCTS ---
+
+    /**
+     * Fetch paginated products for admin management
+     */
+    getProducts: (page: number = 0, size: number = 10) => {
+        return apiRequest<PaginatedResponse<Product>>(`/api/products?page=${page}&size=${size}`);
+    },
+
+    /**
+     * Create a new product with multipart/form-data (image support)
+     */
     createProduct: (formData: FormData) => {
         return apiRequest<Product>("/api/admin/products", {
             method: "POST",
             body: formData,
+            // Note: apiRequest refactored earlier handles removing Content-Type for FormData
         });
     },
 
-    // Update product
+    /**
+     * Update an existing product
+     */
     updateProduct: (id: string, formData: FormData) => {
         return apiRequest<Product>(`/api/admin/products/${id}`, {
             method: "PUT",
@@ -18,15 +34,45 @@ export const adminService = {
         });
     },
 
-    // Delete product
+    /**
+     * Remove a product from database
+     */
     deleteProduct: (id: string) => {
         return apiRequest<void>(`/api/admin/products/${id}`, {
             method: "DELETE",
         });
     },
 
-    // Fetch orders (Future implementation)
-    getOrders: () => {
-        return apiRequest<any[]>("/api/admin/orders");
+    // --- ORDERS ---
+
+    /**
+     * Fetch all customer orders (paginated)
+     */
+    getAllOrders: (page: number = 0, size: number = 10) => {
+        return apiRequest<PaginatedResponse<Order>>(`/api/admin/orders?page=${page}&size=${size}`);
+    },
+
+    /**
+     * Update order lifecycle status (PENDING, PAID, SHIPPED, etc.)
+     * Payload is sent as raw string to match @RequestBody OrderStatus on Backend
+     */
+    updateOrderStatus: (id: string, status: string) => {
+        return apiRequest<Order>(`/api/admin/orders/${id}/status`, {
+            method: "PATCH",
+            body: JSON.stringify(status), // Backend expects the Enum string directly
+        });
+    },
+
+    /**
+     * Fetch detailed information about a specific order
+     */
+    getOrderDetails: (id: string) => {
+        return apiRequest<Order>(`/api/orders/${id}`);
+    },
+
+    deleteOrder: (id: string) => {
+        return apiRequest<void>(`/api/admin/orders/${id}`, {
+            method: "DELETE",
+        });
     }
 };

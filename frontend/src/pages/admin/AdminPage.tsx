@@ -1,172 +1,197 @@
 import { useState } from "react";
-import { useProducts } from "../../hooks/useProducts";
-import toast, { Toaster } from "react-hot-toast";
-import Pagination from "../../components/ui/Pagination";
+import { useAdminProducts } from "../../hooks/useAdminProducts";
+import { useAdminOrders } from "../../hooks/useAdminOrders";
+import { Toaster } from "react-hot-toast";
+import { AdminOrderTab } from "./AdminOrderTab";
+import { AdminProductTab } from "./AdminProductTab";
 import { ProductFormModal } from "../../components/product/ProductFormModal";
+import {
+    Package,
+    Receipt,
+    LogOut,
+    ChevronRight,
+    LayoutDashboard,
+    Plus
+} from "lucide-react";
+import { OrderDetailsModal } from "../../components/order/OrderDetailsModal";
 import type { Product } from "../../types/Product";
-import { adminService } from "../../services/adminService";
-
-type AdminTab = "products" | "orders";
+import type { Order } from "../../types/Order";
 
 export function AdminPage() {
-    const [activeTab, setActiveTab] = useState<AdminTab>("products");
-    const { products, meta, isLoading, setPage, refresh } = useProducts();
+    const [activeTab, setActiveTab] = useState<"products" | "orders">("products");
 
-    // Modal states
-    const [isModalOpen, setIsModalOpen] = useState(false);
+    // Product Hook Logic
+    const {
+        products,
+        page: pPage,
+        totalPages: pTotal,
+        isLoading: pLoading,
+        setPage: setPPage,
+        deleteProduct,
+        refresh: refreshProds
+    } = useAdminProducts();
+
+    // Order Hook Logic
+    const {
+        orders,
+        page: oPage,
+        totalPages: oTotal,
+        isLoading: oLoading,
+        setPage: setOPage,
+        updateStatus,
+    } = useAdminOrders();
+
+    // Modals State
+    const [isProductModalOpen, setIsProductModalOpen] = useState(false);
     const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
 
-    // Handle opening modal for creation
-    const handleCreate = () => {
-        setSelectedProduct(null);
-        setIsModalOpen(true);
-    };
+    const [isOrderModalOpen, setIsOrderModalOpen] = useState(false);
+    const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
 
-    // Handle opening modal for editing
-    const handleEdit = (product: Product) => {
+    // Handlers
+    const openEditProductModal = (product: Product) => {
         setSelectedProduct(product);
-        setIsModalOpen(true);
+        setIsProductModalOpen(true);
     };
 
-    const handleRefresh = () => {
-        refresh();
+    const openCreateProductModal = () => {
+        setSelectedProduct(null);
+        setIsProductModalOpen(true);
     };
 
-    const handleDelete = async (id: string) => {
-        if (window.confirm("Você tem certeza que deseja deletar o produto?")) {
-            try {
-                await adminService.deleteProduct(id);
-                toast.success("Produto deletado!");
-                handleRefresh(); // Update the table
-            } catch (error) {
-                toast.error("Erro ao deletar.");
-            }
-        }
+    const handleViewOrderDetails = (order: Order) => {
+        setSelectedOrderId(order.id);
+        setIsOrderModalOpen(true);
     };
 
     return (
-        <div className="min-h-screen bg-slate-50 flex">
-            <Toaster />
+        <div className="min-h-screen bg-slate-50 flex font-sans antialiased">
+            <Toaster position="top-right" />
 
-            {/* Product CRUD Modal */}
+            {/* Global Product Form */}
             <ProductFormModal
-                isOpen={isModalOpen}
-                onClose={() => setIsModalOpen(false)}
+                isOpen={isProductModalOpen}
+                onClose={() => setIsProductModalOpen(false)}
                 productToEdit={selectedProduct}
-                onSuccess={handleRefresh}
+                onSuccess={refreshProds}
             />
 
-            {/* Sidebar Desktop */}
-            <aside className="hidden md:flex w-64 bg-slate-900 text-white flex-col">
-                <a href="/">
-                    <div className="p-6 font-bold text-xl border-b border-slate-800">LocalAdmin</div>
-                </a>
-                <nav className="flex-1 p-4 flex flex-col gap-2">
-                    <button
-                        onClick={() => setActiveTab("products")}
-                        className={`p-3 rounded-lg text-left transition ${activeTab === "products" ? "bg-blue-600" : "hover:bg-slate-800"}`}
-                    >
-                        📦 Produtos
-                    </button>
-                    <button
-                        onClick={() => setActiveTab("orders")}
-                        className={`p-3 rounded-lg text-left transition ${activeTab === "orders" ? "bg-blue-600" : "hover:bg-slate-800"}`}
-                    >
-                        📑 Pedidos
-                    </button>
-                </nav>
-            </aside>
+            <OrderDetailsModal
+                isOpen={isOrderModalOpen}
+                onClose={() => setIsOrderModalOpen(false)}
+                orderId={selectedOrderId}
+                onUpdateStatus={updateStatus}
+            />
 
-            <main className="flex-1 p-4 md:p-8 overflow-y-auto">
-                {/* Mobile Header */}
-                <header className="flex md:hidden justify-between items-center mb-6">
-                    <h1 className="font-bold text-xl">LocalAdmin</h1>
-                    <select
-                        onChange={(e) => setActiveTab(e.target.value as AdminTab)}
-                        className="bg-white border p-2 rounded outline-none"
-                    >
-                        <option value="products">Produtos</option>
-                        <option value="orders">Pedidos</option>
-                    </select>
-                </header>
-
-                <div className="flex justify-between items-center mb-8">
-                    <h2 className="text-2xl font-bold text-slate-800">
-                        {activeTab === "products" ? "Administração de Produtos" : "Admnistração de Pedidos"}
-                    </h2>
-                    {activeTab === "products" && (
-                        <button
-                            onClick={handleCreate}
-                            className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition shadow-lg shadow-blue-200"
-                        >
-                            + Novo Produto
-                        </button>
-                    )}
+            {/* Sidebar */}
+            <aside className="hidden md:flex w-80 bg-slate-900 text-white flex-col sticky top-0 h-screen shadow-2xl">
+                <div className="p-10 border-b border-slate-800">
+                    <div className="flex items-center gap-3 mb-2">
+                        <div className="bg-blue-600 p-2 rounded-xl">
+                            <LayoutDashboard size={24} />
+                        </div>
+                        <h1 className="text-2xl font-black tracking-tighter">
+                            Local<span className="text-blue-500">Admin</span>
+                        </h1>
+                    </div>
+                    <p className="text-slate-500 text-[10px] font-black uppercase tracking-[0.2em]">
+                        Sessão Administrativa
+                    </p>
                 </div>
 
-                {activeTab === "products" && (
-                    <div className="flex flex-col gap-4">
-                        <div className="bg-white rounded-xl shadow-sm overflow-hidden border border-slate-100">
-                            <div className="overflow-x-auto">
-                                <table className="w-full text-left border-collapse">
-                                    <thead className="bg-slate-50 border-b">
-                                        <tr>
-                                            <th className="p-4 font-semibold text-slate-600">Produto</th>
-                                            <th className="p-4 font-semibold text-slate-600 hidden sm:table-cell">Categoria</th>
-                                            <th className="p-4 font-semibold text-slate-600">Preço</th>
-                                            <th className="p-4 font-semibold text-slate-600 text-right">Ações</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {isLoading ? (
-                                            <tr><td colSpan={4} className="p-10 text-center text-slate-400">Carregando Produtos...</td></tr>
-                                        ) : products.map(p => (
-                                            <tr key={p.id} className="border-b hover:bg-slate-50 transition">
-                                                <td className="p-4 flex items-center gap-3">
-                                                    <img src={p.imageUrls[0]} alt="" className="w-10 h-10 rounded object-cover bg-slate-100" />
-                                                    <div>
-                                                        <p className="font-medium text-slate-800">{p.name}</p>
-                                                        <p className="text-xs text-slate-400">Estoque: {p.stock}</p>
-                                                    </div>
-                                                </td>
-                                                <td className="p-4 text-slate-600 hidden sm:table-cell">
-                                                    <span className="bg-slate-100 px-2 py-1 rounded text-xs">{p.category || "Geral"}</span>
-                                                </td>
-                                                <td className="p-4 text-slate-600 font-medium">R$ {p.price.toFixed(2)}</td>
-                                                <td className="p-4 text-right">
-                                                    <div className="flex justify-end gap-2">
-                                                        <button onClick={() => handleEdit(p)} className="text-blue-600 hover:bg-blue-50 px-3 py-1 rounded transition">Edit</button>
-                                                        <button onClick={() => handleDelete(p.id)} className="text-red-600 hover:bg-red-50 px-3 py-1 rounded transition">Delete</button>
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                            </div>
-
-                            {!isLoading && products.length === 0 && (
-                                <div className="p-10 text-center text-gray-500">Nenhum Produto encontrado.</div>
-                            )}
-                        </div>
-
-                        {/* Pagination Section */}
-                        <div className="bg-white p-4 rounded-xl shadow-sm border border-slate-100">
-                            <Pagination
-                                page={meta?.page ?? 1}
-                                totalPages={meta?.totalPages ?? 1}
-                                onPageChange={setPage}
+                <nav className="flex-1 p-6 space-y-3">
+                    <button
+                        onClick={() => setActiveTab("products")}
+                        className={`w-full flex items-center justify-between p-5 rounded-[24px] transition-all duration-300 group ${activeTab === "products"
+                            ? "bg-blue-600 shadow-xl shadow-blue-600/20"
+                            : "hover:bg-slate-800 text-slate-400"
+                            }`}
+                    >
+                        <div className="flex items-center gap-4 font-black text-sm uppercase tracking-tighter">
+                            <Package
+                                size={20}
+                                className={activeTab === "products" ? "text-white" : "text-slate-500"}
                             />
+                            Estoque
                         </div>
-                    </div>
-                )}
+                        {activeTab === "products" && <ChevronRight size={18} />}
+                    </button>
 
-                {activeTab === "orders" && (
-                    <div className="grid gap-4">
-                        {/* Mock orders list */}
-                        <p className="text-slate-500 italic">Manipulação de pedidos ainda a ser desenvolvida...</p>
+                    <button
+                        onClick={() => setActiveTab("orders")}
+                        className={`w-full flex items-center justify-between p-5 rounded-[24px] transition-all duration-300 group ${activeTab === "orders"
+                            ? "bg-blue-600 shadow-xl shadow-blue-600/20"
+                            : "hover:bg-slate-800 text-slate-400"
+                            }`}
+                    >
+                        <div className="flex items-center gap-4 font-black text-sm uppercase tracking-tighter">
+                            <Receipt
+                                size={20}
+                                className={activeTab === "orders" ? "text-white" : "text-slate-500"}
+                            />
+                            Pedidos
+                        </div>
+                        {activeTab === "orders" && <ChevronRight size={18} />}
+                    </button>
+                </nav>
+
+                <div className="p-8 border-t border-slate-800">
+                    <button
+                        onClick={() => window.location.href = '/'}
+                        className="w-full flex items-center gap-3 p-4 text-slate-500 hover:text-white transition-colors font-black text-xs uppercase tracking-widest"
+                    >
+                        <LogOut size={18} /> Sair do Painel
+                    </button>
+                </div>
+            </aside>
+
+            {/* Main Content */}
+            <main className="flex-1 p-10 lg:p-16 overflow-y-auto">
+                <header className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mb-12">
+                    <div>
+                        <h2 className="text-5xl font-black text-slate-900 tracking-tighter uppercase mb-2">
+                            {activeTab === "products" ? "Inventário" : "Pedidos"}
+                        </h2>
+                        <p className="text-slate-500 font-bold text-lg">
+                            {activeTab === "products"
+                                ? "Gerencie seu catálogo de produtos e níveis de estoque."
+                                : "Monitore e atualize o status das suas vendas em tempo real."}
+                        </p>
                     </div>
-                )}
+
+                    {activeTab === "products" && (
+                        <button
+                            onClick={openCreateProductModal}
+                            className="bg-slate-900 text-white px-10 py-5 rounded-[24px] font-black text-xs hover:bg-blue-600 transition shadow-2xl active:scale-95 uppercase tracking-[0.1em] flex items-center gap-3"
+                        >
+                            <Plus size={20} /> Adicionar Produto
+                        </button>
+                    )}
+                </header>
+
+                <div className="max-w-[1200px]">
+                    {activeTab === "products" ? (
+                        <AdminProductTab
+                            products={products}
+                            page={pPage}
+                            totalPages={pTotal}
+                            isLoading={pLoading}
+                            onPageChange={setPPage}
+                            onEdit={openEditProductModal}
+                            onDelete={deleteProduct}
+                        />
+                    ) : (
+                        <AdminOrderTab
+                            orders={orders}
+                            page={oPage}
+                            totalPages={oTotal}
+                            isLoading={oLoading}
+                            onPageChange={setOPage}
+                            onUpdateStatus={updateStatus}
+                            onEdit={handleViewOrderDetails}
+                        />
+                    )}
+                </div>
             </main>
         </div>
     );

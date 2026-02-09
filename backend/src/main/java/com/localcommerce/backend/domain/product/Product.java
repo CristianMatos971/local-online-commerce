@@ -39,4 +39,14 @@ public class Product {
         images.add(image);
         image.setProduct(this);
     }
+
+    public String getMainImageUrl() {
+        if (images == null || images.isEmpty())
+            return null;
+        return images.stream()
+                .filter(ProductImage::isPrimary)
+                .findFirst()
+                .orElse(images.get(0))
+                .getImageUrl();
+    }
 }

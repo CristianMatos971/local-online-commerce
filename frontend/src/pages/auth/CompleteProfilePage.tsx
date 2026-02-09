@@ -10,7 +10,7 @@ import toast from "react-hot-toast";
 export function CompleteProfilePage() {
     const navigate = useNavigate();
     const location = useLocation();
-    const { user, isAuthenticated, updateUser } = useAuth();
+    const { user, isAuthenticated, updateUser, loading: authLoading } = useAuth();
     const [isLoading, setIsLoading] = useState(false);
 
     const redirectPath = new URLSearchParams(location.search).get("redirect") || "/";
@@ -31,25 +31,27 @@ export function CompleteProfilePage() {
 
     // Initial load logic - Pre-fill depends on authentication status or localStorage for guests
     useEffect(() => {
-        if (isAuthenticated && user) {
-            setFormData(prev => ({
-                ...prev,
-                email: user.email,
-                fullName: user.fullName || "",
-                phone: user.phone || "",
-                cep: user.cep || "",
-                address: user.address || "",
-                number: user.number || "",
-                city: user.city || "",
-                state: user.state || "",
-                neighborhood: user.neighborhood || "",
-                complement: user.complement || ""
-            }));
-        } else {
-            const savedData = localStorage.getItem('@LocalCommerce:user');
-            if (savedData) {
-                const parsed = JSON.parse(savedData);
-                setFormData(prev => ({ ...prev, ...parsed }));
+        if (!authLoading) {
+            if (isAuthenticated && user) {
+                setFormData(prev => ({
+                    ...prev,
+                    email: user.email,
+                    fullName: user.fullName || "",
+                    phone: user.phone || "",
+                    cep: user.cep || "",
+                    address: user.address || "",
+                    number: user.number || "",
+                    city: user.city || "",
+                    state: user.state || "",
+                    neighborhood: user.neighborhood || "",
+                    complement: user.complement || ""
+                }));
+            } else {
+                const savedData = localStorage.getItem('@LocalCommerce:user');
+                if (savedData) {
+                    const parsed = JSON.parse(savedData);
+                    setFormData(prev => ({ ...prev, ...parsed }));
+                }
             }
         }
     }, [isAuthenticated, user, navigate]);

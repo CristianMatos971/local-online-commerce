@@ -1,5 +1,138 @@
 package com.localcommerce.backend.service;
 
+import com.localcommerce.backend.domain.order.*;
+import com.localcommerce.backend.domain.product.Product;
+import com.localcommerce.backend.domain.user.User;
+import com.localcommerce.backend.dto.order.OrderItemRequestDTO;
+import com.localcommerce.backend.dto.order.OrderRequestDTO;
+import com.localcommerce.backend.repository.OrderItemRepository;
+import com.localcommerce.backend.repository.OrderRepository;
+import com.localcommerce.backend.repository.ProductRepository;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+@Service
 public class OrderService {
 
+    @Autowired
+    private OrderRepository orderRepository;
+
+    @Autowired
+    private ProductRepository productRepository;
+
+    @Autowired
+    private OrderItemRepository orderItemRepository;
+
+    @Transactional
+    public Order createOrder(OrderRequestDTO data) {
+        Order newOrder = new Order();
+
+        // Check if user is authenticated (Optional for Guest Checkout)
+        var auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.getPrincipal() instanceof User user) {
+            newOrder.setUser(user);
+        }
+
+        // Map basic delivery info from DTO
+        newOrder.setClientName(data.clientName());
+        newOrder.setClientEmail(data.clientEmail());
+        newOrder.setClientPhone(data.clientPhone());
+        newOrder.setAddress(data.address());
+        newOrder.setNumber(data.number());
+        newOrder.setNeighborhood(data.neighborhood());
+        newOrder.setCity(data.city());
+        newOrder.setState(data.state());
+        newOrder.setCep(data.cep());
+        newOrder.setComplement(data.complement());
+        newOrder.setPaymentMethod(data.paymentMethod());
+        newOrder.setCreatedAt(LocalDateTime.now());
+        newOrder.setStatus(OrderStatus.PENDING);
+
+        // Process Items, calculate Total and update Stock
+        BigDecimal totalOrderPrice = BigDecimal.ZERO;
+        List<OrderItem> orderItems = new ArrayList<>();
+
+        for (OrderItemRequestDTO itemDTO : data.items()) {
+            Product product = productRepository.findById(UUID.fromString(itemDTO.productId()))
+                    .orElseThrow(() -> new RuntimeException("Product not found: " + itemDTO.productId()));
+
+            // Safety Check: Stock validation
+            if (product.getStock() < itemDTO.quantity()) {
+                throw new RuntimeException(
+                        "User tried to purchase product, insuficient stock for: " + product.getName());
+            }
+
+            // Update Stock
+            product.setStock(product.getStock() - itemDTO.quantity());
+            productRepository.save(product);
+
+            // Create Order Item
+            OrderItem orderItem = new OrderItem();
+            orderItem.setOrder(newOrder);
+            orderItem.setProduct(product);
+            orderItem.setQuantity(itemDTO.quantity());
+            orderItem.setPriceAtPurchase(product.getPrice());
+
+            BigDecimal itemTotal = product.getPrice().multiply(new BigDecimal(itemDTO.quantity()));
+            totalOrderPrice = totalOrderPrice.add(itemTotal);
+            orderItems.add(orderItem);
+        }
+
+        newOrder.setTotal(totalOrderPrice);
+        newOrder.setItems(orderItems);
+
+        // 4. Save everything
+        return orderRepository.save(newOrder);
+    }
+
+    public Order getOrderById(UUID id) {
+        return orderRepository.findByIdWithItems(id)
+                .orElseThrow(() -> new RuntimeException("Order not found with id: " + id));
+    }
+
+    // Get all orders for a specific logged in user
+    public List<Order> getOrdersByUser(User user) {
+        return orderRepository.findByUserIdWithItems(user.getId());
+    }
+
+    // Delete/Cancel Order (With stock restoration)
+    @Transactional
+    public void deleteOrder(UUID id) {
+        Order order = getOrderById(id);
+
+        // Restore stock if the order wasn't already cancelled
+        if (order.getStatus() != OrderStatus.CANCELLED) {
+            for (OrderItem item : order.getItems()) {
+                Product product = item.getProduct();
+                product.setStock(product.getStock() + item.getQuantity());
+                productRepository.save(product);
+            }
+        }
+
+        orderRepository.delete(order);
+    }
+
+    // Update Status (Admin use)
+    @Transactional
+    public Order updateStatus(UUID id, OrderStatus newStatus) {
+        Order order = getOrderById(id);
+        order.setStatus(newStatus);
+        return orderRepository.save(order);
+    }
+
+    // Admin Pagination
+    public Page<Order> getAllOrdersPaginated(Pageable pageable) {
+        return orderRepository.findAll(pageable);
+    }
 }

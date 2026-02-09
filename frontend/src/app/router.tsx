@@ -8,6 +8,7 @@ import { RegisterPage } from "../pages/auth/RegisterPage";
 import { LoginPage } from "../pages/auth/LoginPage";
 import { CompleteProfilePage } from "../pages/auth/CompleteProfilePage";
 import { ProtectedRoute } from "../components/auth/ProtectedRoute";
+import OrdersPage from "../pages/OrdersPage";
 
 
 export function AppRouter() {
@@ -20,6 +21,8 @@ export function AppRouter() {
             <Route path="/product/:id" element={<ProductDetailsPage />} />
             <Route path="/cart" element={<Cart />} />
             <Route path="/checkout" element={<Checkout />} />
+            <Route path="/orders" element={<OrdersPage />} />
+            <Route path="/orders/:orderId?" element={<OrdersPage />} />
 
             {/* Admin routes */}
             <Route element={<ProtectedRoute roleRequired="ADMIN" />}>

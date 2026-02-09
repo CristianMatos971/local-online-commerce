@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
+import { OrderService } from "../services/orderService"; // Importando o Service do frontend
 import { Navbar } from "../components/layout/Navbar";
 import { Footer } from "../components/layout/Footer";
 import { User, Package, Edit3, CreditCard, Banknote, QrCode, ArrowRight, Minus, Plus, Trash2 } from "lucide-react";
@@ -15,12 +16,16 @@ export default function CheckoutPage() {
     const { cart, cartTotalPrice, clearCart, updateQuantity, removeFromCart } = useCart();
     const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("PIX");
     const [isProcessing, setIsProcessing] = useState(false);
+    const [isFinished, setIsFinished] = useState(false);
 
     // Get delivery data from either AuthContext or LocalStorage (Guest)
     const deliveryData = user || JSON.parse(localStorage.getItem('@LocalCommerce:user') || '{}');
 
     // Security check for delivery information
     useEffect(() => {
+
+        if (isFinished) return;
+
         if (!deliveryData?.isComplete) {
             toast.error("Por favor, preencha seus dados de entrega primeiro.");
             navigate("/complete-profile?redirect=/checkout");
@@ -35,15 +40,46 @@ export default function CheckoutPage() {
     const handlePlaceOrder = async () => {
         setIsProcessing(true);
         try {
-            // Placeholder for order submission logic
-            console.log("Enviando pedido:", { customer: deliveryData, items: cart, paymentMethod });
-            await new Promise(resolve => setTimeout(resolve, 2000));
+            // Mapping frontend data to the Backend DTO format
+            const orderPayload = {
+                clientName: deliveryData.fullName,
+                clientEmail: deliveryData.email,
+                clientPhone: deliveryData.phone,
+                address: deliveryData.address,
+                number: deliveryData.number,
+                neighborhood: deliveryData.neighborhood,
+                city: deliveryData.city,
+                state: deliveryData.state,
+                cep: deliveryData.cep,
+                complement: deliveryData.complement,
+                paymentMethod: paymentMethod,
+                items: cart.map(item => ({
+                    productId: item.id,
+                    quantity: item.quantity
+                }))
+            };
 
-            toast.success("Pedido realizado com sucesso!");
+            // Call the OrderService to send to backend
+            const orderId = await OrderService.createOrder(orderPayload);
+
+            setIsFinished(true);
+            toast.success("Pedido criado com sucesso!");
+
+            // simulating authentication for guests: we store the order ID in localStorage to show in their history later
+            if (!isAuthenticated) {
+                const guestOrders = JSON.parse(localStorage.getItem('@LocalCommerce:guestOrders') || '[]');
+                guestOrders.push(orderId);
+                localStorage.setItem('@LocalCommerce:guestOrders', JSON.stringify(guestOrders));
+            }
+
+            // Critical: Clear cart before leaving to avoid double purchase
             clearCart();
-            navigate("/order-success");
-        } catch (error) {
-            toast.error("Falha ao processar o pedido. Tente novamente.");
+
+            // Redirect to the Tracking/Success page with the new Order ID
+            navigate(`/orders/${orderId}`);
+        } catch (error: any) {
+            console.error("Erro ao processar pedido:", error);
+            toast.error(error.message || "Falha ao processar o pedido. Verifique o estoque.");
         } finally {
             setIsProcessing(false);
         }
@@ -53,7 +89,7 @@ export default function CheckoutPage() {
         <div className="flex flex-col min-h-screen bg-slate-100 font-sans antialiased">
             <Navbar />
 
-            <main className="flex-grow container mx-auto px-4 py-8 max-w-7xl">
+            <main className="flex-grow container mx-auto px-4 py-8 max-w-[1600px]">
                 <header className="mb-8">
                     <h1 className="text-3xl font-bold text-slate-900">Finalizar Pedido</h1>
                     <p className="text-slate-500 text-lg">
@@ -61,46 +97,30 @@ export default function CheckoutPage() {
                     </p>
                 </header>
 
-                <div className="grid grid-cols-1 xl:grid-cols-4 gap-6 items-start">
+                <div className="grid grid-cols-1 xl:grid-cols-6 gap-8 items-start">
 
                     {/* Section 1: Delivery Data */}
-                    <div className="xl:col-span-1 bg-white rounded-2xl p-8 shadow-sm border border-slate-200">
-                        <div className="flex justify-between items-center mb-8">
-                            <h2 className="text-2xl font-bold flex items-center gap-3">
-                                <User size={28} className="text-blue-600" /> Dados de Entrega
+                    <div className="xl:col-span-2 bg-white rounded-2xl p-8 shadow-sm border border-slate-200">
+                        <div className="flex justify-between items-center mb-8 flex-nowrap gap-4">
+                            <h2 className="text-2xl font-bold flex items-center gap-3 whitespace-nowrap">
+                                <User size={28} className="text-blue-800"></User>Dados da Entrega
                             </h2>
                             <button
                                 onClick={() => navigate("/complete-profile?redirect=/checkout")}
-                                className="flex items-center gap-2 px-4 py-2 hover:bg-slate-100 rounded-xl transition text-blue-600 font-bold border border-slate-100"
+                                className="flex items-center gap-2 px-4 py-2 hover:bg-slate-100 rounded-xl transition text-blue-600 font-bold border border-slate-100 whitespace-nowrap"
                             >
                                 <Edit3 size={20} /> Editar
                             </button>
                         </div>
 
-                        <div className="grid grid-cols-1 gap-8 text-base">
-                            <div className="space-y-4">
-                                <div>
-                                    <p className="text-slate-400 font-bold uppercase text-xs tracking-widest mb-1">
-                                        Destinatário
-                                    </p>
-                                    <p className="text-xl font-bold text-slate-900">
-                                        {deliveryData.fullName}
-                                    </p>
-                                    <p className="text-slate-600 font-medium">
-                                        {deliveryData.phone}
-                                    </p>
-                                    <p className="text-slate-500 italic">
-                                        {deliveryData.email}
-                                    </p>
-                                </div>
-
-                                {!isAuthenticated && (
-                                    <div className="bg-amber-50 p-3 rounded-lg border border-amber-100">
-                                        <p className="text-xs text-amber-700 font-semibold leading-tight">
-                                            Comprando como visitante. Seus dados não serão vinculados a uma conta permanente.
-                                        </p>
-                                    </div>
-                                )}
+                        <div className="space-y-8 text-base">
+                            <div>
+                                <p className="text-slate-400 font-bold uppercase text-xs tracking-widest mb-1">
+                                    Destinatário
+                                </p>
+                                <p className="text-xl font-bold text-slate-900">{deliveryData.fullName}</p>
+                                <p className="text-slate-600 font-medium">{deliveryData.phone}</p>
+                                <p className="text-slate-500 italic">{deliveryData.email}</p>
                             </div>
 
                             <div className="pt-6 border-t border-slate-100 space-y-2">
@@ -192,9 +212,9 @@ export default function CheckoutPage() {
                     </div>
 
                     {/* Section 3: Payment & Final Summary */}
-                    <div className="xl:col-span-1 space-y-6">
+                    <div className="xl:col-span-2 space-y-6">
                         <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
-                            <h2 className="text-lg font-bold flex items-center gap-2 mb-4">
+                            <h2 className="text-xl font-bold mb-4">
                                 <CreditCard size={20} className="text-blue-600" /> Pagamento
                             </h2>
                             <div className="space-y-2">

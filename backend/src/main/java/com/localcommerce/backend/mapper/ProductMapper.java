@@ -51,8 +51,8 @@ public class ProductMapper {
                 product.getName(),
                 product.getDescription(),
                 product.getPrice(),
-                product.getCategory(),
                 product.getStock(),
+                product.getCategory(),
                 urls);
     }
 }

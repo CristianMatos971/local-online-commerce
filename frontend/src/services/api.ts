@@ -7,13 +7,14 @@ export async function apiRequest<T>(
     const token = localStorage.getItem('@LocalCommerce:token');
 
     const headers: HeadersInit = {
-        ...(options?.body instanceof FormData
-            ? {}
-            : { "Content-Type": "application/json" }),
         ...options?.headers,
     };
 
-    // Inputs token it it exists
+    if (!(options?.body instanceof FormData)) {
+        (headers as any)["Content-Type"] = "application/json";
+    }
+
+
     if (token) {
         (headers as any)["Authorization"] = `Bearer ${token}`;
     }
@@ -24,12 +25,13 @@ export async function apiRequest<T>(
     });
 
     if (response.status === 401) {
-        localStorage.removeItem('@LocalCommerce:token');
-        localStorage.removeItem('@LocalCommerce:user');
+        // expired or invalid token
+        window.dispatchEvent(new Event('auth-logout'));
+        throw new Error("Sessão expirada. Faça login novamente.");
+    }
 
-        if (!window.location.pathname.includes('/login')) {
-            window.location.href = '/login?expired=true';
-        }
+    if (response.status === 403) {
+        throw new Error("Você não tem permissão para realizar esta ação.");
     }
 
     if (!response.ok) {
@@ -44,8 +46,10 @@ export async function apiRequest<T>(
         throw new Error(errorMessage);
     }
 
+    if (response.status === 204) return null as T;
+
     const contentType = response.headers.get("content-type");
-    if (response.status === 204 || !contentType || !contentType.includes("application/json")) {
+    if (!contentType || !contentType.includes("application/json")) {
         return null as T;
     }
 

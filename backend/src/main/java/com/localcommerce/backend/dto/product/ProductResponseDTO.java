@@ -5,12 +5,12 @@ import java.util.List;
 import java.util.UUID;
 
 public record ProductResponseDTO(
-        UUID id,
-        String name,
-        String description,
-        BigDecimal price,
-        String category,
-        Integer stock,
-        List<String> imageUrls // Simplified for the frontend
+                UUID id,
+                String name,
+                String description,
+                BigDecimal price,
+                Integer stock,
+                String category,
+                List<String> imageUrls // Simplified for the frontend
 ) {
 }

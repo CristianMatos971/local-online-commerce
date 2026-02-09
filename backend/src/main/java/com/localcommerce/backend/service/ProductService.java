@@ -58,7 +58,7 @@ public class ProductService {
     }
 
     // Listing - paginated
-    public Map<String, Object> findAll(int page, int size, String query) {
+    public Page<ProductResponseDTO> findAll(int page, int size, String query) {
         PageRequest pageRequest = PageRequest.of(page, size);
         Page<Product> productPage;
 
@@ -69,13 +69,7 @@ public class ProductService {
             productPage = productRepository.findAll(pageRequest);
         }
 
-        Map<String, Object> response = new HashMap<>();
-        response.put("products", productMapper.toMinDTOList(productPage.getContent()));
-        response.put("currentPage", productPage.getNumber());
-        response.put("totalItems", productPage.getTotalElements());
-        response.put("totalPages", productPage.getTotalPages());
-
-        return response;
+        return productPage.map(productMapper::toDTO);
     }
 
     public ProductResponseDTO findById(UUID id) {

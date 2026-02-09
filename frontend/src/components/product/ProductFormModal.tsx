@@ -29,7 +29,6 @@ export function ProductFormModal({ isOpen, onClose, productToEdit, onSuccess }: 
             setDescription(productToEdit.description);
             setCategory(productToEdit.category || "");
             setStock(productToEdit.stock.toString());
-            // TODO: setPreviews([productToEdit.imageUrl]) for existing images
         } else {
             resetForm();
         }
@@ -207,7 +206,7 @@ export function ProductFormModal({ isOpen, onClose, productToEdit, onSuccess }: 
                             disabled={isSubmitting}
                             className="flex-1 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition disabled:bg-blue-400"
                         >
-                            {isSubmitting ? "Saving..." : "Save Product"}
+                            {isSubmitting ? "Salvando..." : "Salvar Produto"}
                         </button>
                     </div>
                 </form>

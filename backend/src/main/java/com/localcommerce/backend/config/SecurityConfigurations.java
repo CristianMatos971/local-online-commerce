@@ -30,10 +30,22 @@ public class SecurityConfigurations {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+
+                        // Authentication endpoints
                         .requestMatchers(HttpMethod.POST, "/auth/login").permitAll()
                         .requestMatchers(HttpMethod.POST, "/auth/register").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/auth/me").authenticated()
                         .requestMatchers(HttpMethod.PATCH, "/auth/complete-profile").authenticated()
+
+                        // Public product endpoints
                         .requestMatchers(HttpMethod.GET, "/api/products/**").permitAll()
+
+                        // Order endpoints
+                        .requestMatchers(HttpMethod.POST, "/api/orders").permitAll() // Guest can buy
+                        .requestMatchers(HttpMethod.GET, "/api/orders/{id}").permitAll() // Guest can see success page
+                        .requestMatchers("/api/orders/my-orders").authenticated()
+
+                        // Product images and other static resources
                         .requestMatchers("/uploads/**").permitAll()
 
                         // Admin routes

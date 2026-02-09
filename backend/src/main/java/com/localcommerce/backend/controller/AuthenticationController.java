@@ -5,15 +5,18 @@ import com.localcommerce.backend.dto.users.AuthenticationDTO;
 import com.localcommerce.backend.dto.users.CompleteProfileDTO;
 import com.localcommerce.backend.dto.users.LoginResponseDTO;
 import com.localcommerce.backend.dto.users.RegisterDTO;
+import com.localcommerce.backend.dto.users.UserResponseDTO;
 import com.localcommerce.backend.service.auth.TokenService;
 import com.localcommerce.backend.repository.UserRepository;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -81,4 +84,14 @@ public class AuthenticationController {
         return ResponseEntity.ok().build();
     }
 
+    @GetMapping("/me")
+    public ResponseEntity<UserResponseDTO> getMe() {
+        var auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || auth.getPrincipal().equals("anonymousUser")) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        User user = (User) auth.getPrincipal();
+
+        return ResponseEntity.ok(new UserResponseDTO(user));
+    }
 }
