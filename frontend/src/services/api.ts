@@ -39,7 +39,13 @@ export async function apiRequest<T>(
         let errorMessage = "Erro na requisição";
         try {
             const errorJson = JSON.parse(errorText);
-            errorMessage = errorJson.message || errorMessage;
+
+            //if is an array, is a message from exception handler
+            if (Array.isArray(errorJson) && errorJson.length > 0) {
+                errorMessage = errorJson[0].message;
+            } else {
+                errorMessage = errorJson.message || errorMessage;
+            }
         } catch {
             errorMessage = errorText || errorMessage;
         }

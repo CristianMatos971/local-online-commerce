@@ -5,7 +5,6 @@ import com.localcommerce.backend.domain.product.Product;
 import com.localcommerce.backend.domain.user.User;
 import com.localcommerce.backend.dto.order.OrderItemRequestDTO;
 import com.localcommerce.backend.dto.order.OrderRequestDTO;
-import com.localcommerce.backend.repository.OrderItemRepository;
 import com.localcommerce.backend.repository.OrderRepository;
 import com.localcommerce.backend.repository.ProductRepository;
 
@@ -31,8 +30,8 @@ public class OrderService {
     @Autowired
     private ProductRepository productRepository;
 
-    @Autowired
-    private OrderItemRepository orderItemRepository;
+    // @Autowired
+    // private OrderItemRepository orderItemRepository;
 
     @Transactional
     public Order createOrder(OrderRequestDTO data) {
@@ -57,7 +56,15 @@ public class OrderService {
         newOrder.setComplement(data.complement());
         newOrder.setPaymentMethod(data.paymentMethod());
         newOrder.setCreatedAt(LocalDateTime.now());
-        newOrder.setStatus(OrderStatus.PENDING);
+
+        // Dealing with Payment Method influences status
+        if (data.paymentMethod() == PaymentMethod.PIX) {
+            newOrder.setStatus(OrderStatus.PENDING);
+        } else {
+            newOrder.setStatus(OrderStatus.PAID); // PAID symbolizes that the order is ready for processing, even if the
+                                                  // actual payment confirmation might come later (e.g., for credit
+                                                  // cards).
+        }
 
         // Process Items, calculate Total and update Stock
         BigDecimal totalOrderPrice = BigDecimal.ZERO;
@@ -132,7 +139,10 @@ public class OrderService {
     }
 
     // Admin Pagination
+    @Transactional(readOnly = true)
     public Page<Order> getAllOrdersPaginated(Pageable pageable) {
-        return orderRepository.findAll(pageable);
+        // This custom query already applies the desired sorting by status and creation
+        // date
+        return orderRepository.findAllWithCustomPriority(pageable);
     }
 }

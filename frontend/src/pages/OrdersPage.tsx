@@ -42,22 +42,29 @@ export default function OrdersPage() {
     }, []);
 
     const loadGuestHistory = useCallback(async () => {
-        const savedIds: string[] = JSON.parse(localStorage.getItem('@LocalCommerce:guestOrders') || '[]');
-        if (savedIds.length === 0) return;
+        const rawData = localStorage.getItem('@LocalCommerce:guestOrders');
+        if (!rawData) return;
+
+        const savedItems: any[] = JSON.parse(rawData);
+        if (savedItems.length === 0) return;
 
         setLoading(true);
         const fetchedOrders: Order[] = [];
         const activeIds: string[] = [];
 
-        for (const id of savedIds) {
+        for (const item of savedItems) {
             try {
+                const id = typeof item === 'object' ? item.id : item;
+
+                if (!id || typeof id !== 'string' || id.includes('[object')) continue;
+
                 const order = await OrderService.getOrderById(id);
                 if (order.status !== 'DELIVERED' && order.status !== 'CANCELLED') {
                     fetchedOrders.push(order);
                     activeIds.push(id);
                 }
             } catch (err) {
-                console.error(`Order ${id} not found.`);
+                console.error(`Falha ao carregar pedido do histórico local.`);
             }
         }
 
@@ -77,9 +84,11 @@ export default function OrdersPage() {
         if (isAuthenticated) {
             OrderService.getMyOrders()
                 .then(orders => {
-                    setHistory(orders);
-                    if (!orderId && orders.length > 0) {
-                        setCurrentOrder(orders[0]);
+                    const validOrders = orders.filter(o => o && typeof o.id === 'string');
+                    setHistory(validOrders);
+
+                    if (!orderId && validOrders.length > 0) {
+                        setCurrentOrder(validOrders[0]);
                     }
                 })
                 .catch(() => toast.error("Erro ao carregar histórico."));

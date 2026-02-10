@@ -6,6 +6,9 @@ export const OrderService = {
      * Fetch a specific order by its UUID
      */
     async getOrderById(id: string): Promise<Order> {
+        if (typeof id !== 'string' || id.includes('[object')) {
+            throw new Error("ID de pedido inválido fornecido.");
+        }
         return apiRequest<Order>(`/api/orders/${id}`);
     },
 
@@ -21,9 +24,11 @@ export const OrderService = {
      */
     async createOrder(orderData: any): Promise<string> {
         // Returns the created order ID
-        return apiRequest<string>("/api/orders", {
+        const response = await apiRequest<any>("/api/orders", {
             method: "POST",
             body: JSON.stringify(orderData),
         });
+
+        return typeof response === 'object' ? response.id : response;
     }
 };

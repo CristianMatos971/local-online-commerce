@@ -125,7 +125,7 @@ export function CompleteProfilePage() {
                                     required
                                     type="email"
                                     disabled={isAuthenticated}
-                                    placeholder="your@email.com"
+                                    placeholder="meuemail@email.com"
                                     className={`input-field pl-10 ${isAuthenticated ? 'bg-slate-100 cursor-not-allowed opacity-70' : ''}`}
                                     value={formData.email}
                                     onChange={handleChange}
@@ -138,7 +138,7 @@ export function CompleteProfilePage() {
                                 <label className="block text-sm font-semibold text-slate-700 mb-2">Nome Completo *</label>
                                 <div className="relative">
                                     <User className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
-                                    <input name="fullName" required placeholder="Ex: John Doe" className="input-field pl-10" value={formData.fullName} onChange={handleChange} />
+                                    <input name="fullName" required placeholder="Ex: Paulo Henrique" className="input-field pl-10" value={formData.fullName} onChange={handleChange} />
                                 </div>
                             </div>
                             <div>
@@ -153,13 +153,13 @@ export function CompleteProfilePage() {
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                             <div>
                                 <label className="block text-sm font-semibold text-slate-700 mb-2">Cep (Somente números) *</label>
-                                <input name="cep" required maxLength={8} placeholder="00000000" className="input-field" value={formData.cep} onChange={handleChange} />
+                                <input name="cep" required maxLength={8} placeholder="79792092" className="input-field" value={formData.cep} onChange={handleChange} />
                             </div>
                             <div className="md:col-span-2">
                                 <label className="block text-sm font-semibold text-slate-700 mb-2">Endereço *</label>
                                 <div className="relative">
                                     <Home className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
-                                    <input name="address" required placeholder="Street, Avenue..." className="input-field pl-10" value={formData.address} onChange={handleChange} />
+                                    <input name="address" required placeholder="Rua do João, Avenida Maria..." className="input-field pl-10" value={formData.address} onChange={handleChange} />
                                 </div>
                             </div>
                         </div>
@@ -171,7 +171,7 @@ export function CompleteProfilePage() {
                             </div>
                             <div className="md:col-span-2">
                                 <label className="block text-sm font-semibold text-slate-700 mb-2">Bairro</label>
-                                <input name="neighborhood" placeholder="Downtown" className="input-field" value={formData.neighborhood} onChange={handleChange} />
+                                <input name="neighborhood" placeholder="Jardim Santo Antônio" className="input-field" value={formData.neighborhood} onChange={handleChange} />
                             </div>
                             <div>
                                 <label className="block text-sm font-semibold text-slate-700 mb-2">Estado *</label>
@@ -182,11 +182,11 @@ export function CompleteProfilePage() {
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
                                 <label className="block text-sm font-semibold text-slate-700 mb-2">Cidade *</label>
-                                <input name="city" required placeholder="Your City" className="input-field" value={formData.city} onChange={handleChange} />
+                                <input name="city" required placeholder="Deodápolis" className="input-field" value={formData.city} onChange={handleChange} />
                             </div>
                             <div>
                                 <label className="block text-sm font-semibold text-slate-700 mb-2">Complemento</label>
-                                <input name="complement" placeholder="Apt, Block..." className="input-field" value={formData.complement} onChange={handleChange} />
+                                <input name="complement" placeholder="Casa, Ao lado da mercearia..." className="input-field" value={formData.complement} onChange={handleChange} />
                             </div>
                         </div>
 

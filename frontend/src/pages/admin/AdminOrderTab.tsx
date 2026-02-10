@@ -87,7 +87,7 @@ export function AdminOrderTab({
                                                     onChange={(e) => onUpdateStatus(order.id, e.target.value)}
                                                     className={`w-full appearance-none pl-4 pr-10 py-3 rounded-2xl font-black text-xs uppercase tracking-wider border-2 transition-all cursor-pointer focus:ring-4 focus:ring-blue-500/10 ${order.status === 'PAID' ? 'bg-blue-50 border-blue-200 text-blue-700' :
                                                         order.status === 'DELIVERED' ? 'bg-green-50 border-green-200 text-green-700' :
-                                                            order.status === 'CANCELLED' ? 'bg-red-50 border-red-200 text-red-700' :
+                                                            order.status === 'CANCELLED' ? 'bg-red-50 border-red-200 text-red-700' : order.status === 'SHIPPED' ? 'bg-yellow-50 border-yellow-200 text-yellow-700' :
                                                                 'bg-slate-50 border-slate-200 text-slate-600'
                                                         }`}
                                                 >
