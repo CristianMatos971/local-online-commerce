@@ -48,8 +48,23 @@ export const adminService = {
     /**
      * Fetch all customer orders (paginated)
      */
-    getAllOrders: (page: number = 0, size: number = 10) => {
-        return apiRequest<PaginatedResponse<Order>>(`/api/admin/orders?page=${page}&size=${size}`);
+    getAllOrders: (
+        page: number = 0,
+        size: number = 10,
+        customer?: string,
+        status?: string,
+        start?: string,
+        end?: string
+    ) => {
+        const query = new URLSearchParams({
+            page: (page - 1).toString(),
+            size: size.toString(),
+            ...(customer && { customer }),
+            ...(status && { status }),
+            ...(start && { startDate: start }),
+            ...(end && { endDate: end })
+        });
+        return apiRequest<PaginatedResponse<Order>>(`/api/admin/orders?${query}`);
     },
 
     /**

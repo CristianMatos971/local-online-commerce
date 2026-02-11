@@ -6,16 +6,19 @@ import com.localcommerce.backend.domain.user.User;
 import com.localcommerce.backend.dto.order.OrderItemRequestDTO;
 import com.localcommerce.backend.dto.order.OrderRequestDTO;
 import com.localcommerce.backend.repository.OrderRepository;
+import com.localcommerce.backend.repository.OrderSpecification;
 import com.localcommerce.backend.repository.ProductRepository;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -71,8 +74,8 @@ public class OrderService {
         List<OrderItem> orderItems = new ArrayList<>();
 
         for (OrderItemRequestDTO itemDTO : data.items()) {
-            Product product = productRepository.findById(UUID.fromString(itemDTO.productId()))
-                    .orElseThrow(() -> new RuntimeException("Product not found: " + itemDTO.productId()));
+            Product product = productRepository.findByIdForUpdate(UUID.fromString(itemDTO.productId()))
+                    .orElseThrow(() -> new RuntimeException("Product not found"));
 
             // Safety Check: Stock validation
             if (product.getStock() < itemDTO.quantity()) {
@@ -140,9 +143,15 @@ public class OrderService {
 
     // Admin Pagination
     @Transactional(readOnly = true)
-    public Page<Order> getAllOrdersPaginated(Pageable pageable) {
+    public Page<Order> getAllOrdersPaginated(
+            Pageable pageable,
+            String customer,
+            OrderStatus status,
+            LocalDate start,
+            LocalDate end) {
+        Specification<Order> spec = OrderSpecification.filterOrders(customer, status, start, end);
         // This custom query already applies the desired sorting by status and creation
         // date
-        return orderRepository.findAllWithCustomPriority(pageable);
+        return orderRepository.findAll(spec, pageable);
     }
 }

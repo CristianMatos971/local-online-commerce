@@ -49,6 +49,10 @@ export function ProductCard({ product }: Props) {
                     {product.description}
                 </p>
 
+                <span className="w-30 px-2 py-1 rounded-full bg-green-100 text-blue-700 text-xs font-bold uppercase tracking-wider">
+                    {product.category || "Outros"}
+                </span>
+
                 <div className="mt-auto flex items-center justify-between pt-2">
                     <span className="font-bold text-blue-700 text-sm">
                         ${product.price.toFixed(2)}

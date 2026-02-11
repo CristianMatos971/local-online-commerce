@@ -16,6 +16,7 @@ import {
 import { OrderDetailsModal } from "../../components/order/OrderDetailsModal";
 import type { Product } from "../../types/Product";
 import type { Order } from "../../types/Order";
+import SearchBar from "../../components/ui/SearchBar";
 
 export function AdminPage() {
     const [activeTab, setActiveTab] = useState<"products" | "orders">("products");
@@ -28,7 +29,9 @@ export function AdminPage() {
         isLoading: pLoading,
         setPage: setPPage,
         deleteProduct,
-        refresh: refreshProds
+        refresh: refreshProds,
+        filters,
+        setFilters,
     } = useAdminProducts();
 
     // Order Hook Logic
@@ -39,6 +42,10 @@ export function AdminPage() {
         isLoading: oLoading,
         setPage: setOPage,
         updateStatus,
+        orderFilters,
+        setOrderFilters,
+        deleteOrder,
+        refresh: refreshOrders
     } = useAdminOrders();
 
     // Modals State
@@ -170,6 +177,102 @@ export function AdminPage() {
                 </header>
 
                 <div className="max-w-[1200px]">
+                    {activeTab === "orders" && (
+                        <div className="mb-8 bg-white p-8 rounded-[32px] border border-slate-200 shadow-sm animate-in fade-in slide-in-from-top-4">
+                            <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest mb-4">Filtrar Vendas</h3>
+                            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                                <input
+                                    type="text"
+                                    placeholder="Nome ou Email..."
+                                    value={orderFilters.customer}
+                                    onChange={(e) => {
+                                        setOrderFilters(prev => ({ ...prev, customer: e.target.value }));
+                                        setOPage(1);
+                                    }}
+                                    className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold focus:ring-2 focus:ring-blue-500 outline-none"
+                                />
+
+                                <select
+                                    value={orderFilters.status}
+                                    onChange={(e) => {
+                                        setOrderFilters(prev => ({ ...prev, status: e.target.value }));
+                                        setOPage(1);
+                                    }}
+                                    className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-600 outline-none"
+                                >
+                                    <option value="">Todos os Status</option>
+                                    <option value="PENDING">Pendentes</option>
+                                    <option value="PAID">Pagos</option>
+                                    <option value="SHIPPED">Enviados</option>
+                                    <option value="DELIVERED">Entregues</option>
+                                    <option value="CANCELLED">Cancelados</option>
+                                </select>
+
+
+
+                                <div className="flex flex-col sm:flex-row gap-4">
+                                    <div className="w-full">
+                                        <label className="text-ls font-semibold text-slate-500 block mb-1">Data Mínima</label>
+                                        <input
+                                            type="date"
+                                            value={orderFilters.startDate}
+                                            onChange={(e) => {
+                                                setOrderFilters(prev => ({ ...prev, startDate: e.target.value }));
+                                                setOPage(1);
+                                            }}
+                                            className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2.5xl text-sm font-bold text-slate-500 outline-none"
+                                        />
+                                    </div>
+
+                                    <div className="w-full">
+                                        <label className="text-çs font-semibold text-slate-500 block mb-1">Data Máxima</label>
+                                        <input
+                                            type="date"
+                                            value={orderFilters.endDate}
+                                            onChange={(e) => {
+                                                setOrderFilters(prev => ({ ...prev, endDate: e.target.value }));
+                                                setOPage(1);
+                                            }}
+                                            className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2.5xl text-sm font-bold text-slate-500 outline-none"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+
+                            {(orderFilters.customer || orderFilters.status || orderFilters.startDate) && (
+                                <button
+                                    onClick={() => setOrderFilters({ customer: "", status: "", startDate: "", endDate: "" })}
+                                    className="mt-4 text-[10px] font-black text-blue-600 uppercase hover:underline"
+                                >
+                                    Limpar filtros de busca
+                                </button>
+                            )}
+                        </div>
+                    )}
+
+                    {activeTab === "products" && (
+                        <div className="mb-8 bg-white p-6 rounded-[32px] border border-slate-200 shadow-sm">
+                            <div className="flex items-center justify-between mb-4">
+                                <h3 className="text-sm font-black text-slate-400 uppercase tracking-widest">Filtrar Inventário</h3>
+                                {(filters.search || filters.category) && (
+                                    <button
+                                        onClick={() => setFilters({ search: "", category: "", minPrice: "", maxPrice: "" })}
+                                        className="text-[10px] font-black text-blue-600 uppercase"
+                                    >
+                                        Limpar Filtros
+                                    </button>
+                                )}
+                            </div>
+                            <SearchBar
+                                filters={filters}
+                                onFilterChange={(newF) => {
+                                    setFilters(prev => ({ ...prev, ...newF }));
+                                    setPPage(1);
+                                }}
+                            />
+                        </div>
+                    )}
+
                     {activeTab === "products" ? (
                         <AdminProductTab
                             products={products}

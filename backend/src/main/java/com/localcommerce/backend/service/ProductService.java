@@ -5,8 +5,12 @@ import com.localcommerce.backend.domain.product.ProductImage;
 import com.localcommerce.backend.dto.product.ProductResponseDTO;
 import com.localcommerce.backend.mapper.ProductMapper;
 import com.localcommerce.backend.repository.ProductRepository;
+import com.localcommerce.backend.repository.ProductSpecification;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -58,18 +62,16 @@ public class ProductService {
     }
 
     // Listing - paginated
-    public Page<ProductResponseDTO> findAll(int page, int size, String query) {
-        PageRequest pageRequest = PageRequest.of(page, size);
-        Page<Product> productPage;
+    public Page<ProductResponseDTO> findAll(int page, int size, String query, String category, BigDecimal minPrice,
+            BigDecimal maxPrice) {
 
-        if (query != null && !query.trim().isEmpty()) {
-            productPage = productRepository.findByNameContainingIgnoreCaseOrDescriptionContainingIgnoreCase(
-                    query, query, pageRequest);
-        } else {
-            productPage = productRepository.findAll(pageRequest);
-        }
+        Pageable pageable = PageRequest.of(page, size);
 
-        return productPage.map(productMapper::toDTO);
+        // Creates dynamic specification based on provided filters
+        Specification<Product> spec = ProductSpecification.filterProducts(query, category, minPrice, maxPrice);
+
+        // Searchs using spec
+        return productRepository.findAll(spec, pageable).map(productMapper::toDTO);
     }
 
     public ProductResponseDTO findById(UUID id) {

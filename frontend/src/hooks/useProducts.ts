@@ -3,6 +3,13 @@ import type { Product } from "../types/Product"
 import { productService } from "../services/productService"
 import toast from "react-hot-toast"
 
+export interface ProductFilters {
+    search: string;
+    category: string;
+    minPrice: string;
+    maxPrice: string;
+}
+
 export function useProducts() {
     const [products, setProducts] = useState<Product[]>([])
     const [page, setPage] = useState(1)
@@ -11,8 +18,44 @@ export function useProducts() {
     const [isLoading, setIsLoading] = useState(true)
     const [refreshSignal, setRefreshSignal] = useState(0);
 
-    const refresh = () => setRefreshSignal(prev => prev + 1);
+    const [filters, setFilters] = useState<ProductFilters>({
+        search: "",
+        category: "",
+        minPrice: "",
+        maxPrice: ""
+    })
 
+    const updateFilters = (newFilters: Partial<ProductFilters>) => {
+        setFilters(prev => ({ ...prev, ...newFilters }));
+        setPage(1);
+    }
+
+    useEffect(() => {
+        let isMounted = true;
+        setIsLoading(true);
+
+        productService.getAll({
+            page: page,
+            pageSize: 10,
+            ...filters
+        })
+            .then(res => {
+                if (isMounted) {
+                    setProducts(res.content || []);
+                    setTotalPages(res.totalPages || 0);
+                }
+            })
+            .catch(err => {
+                if (isMounted) toast.error("Erro ao carregar produtos");
+            })
+            .finally(() => {
+                if (isMounted) setIsLoading(false);
+            });
+
+        return () => { isMounted = false };
+    }, [page, filters]);
+
+    const refresh = () => setRefreshSignal(prev => prev + 1);
     useEffect(() => {
         let isMounted = true;
         setIsLoading(true);
@@ -37,12 +80,12 @@ export function useProducts() {
 
     return {
         products,
-        page, // Return current page
-        totalPages, // Return total pages for your Pagination component
+        page,
+        totalPages,
         isLoading,
         setPage,
-        setSearch,
-        search,
+        filters,
+        updateFilters,
         refresh
     };
 }

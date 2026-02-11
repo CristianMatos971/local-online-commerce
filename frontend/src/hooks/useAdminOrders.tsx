@@ -9,11 +9,26 @@ export function useAdminOrders() {
     const [totalPages, setTotalPages] = useState(0);
     const [isLoading, setIsLoading] = useState(false);
 
+    const [orderFilters, setOrderFilters] = useState({
+        customer: "", // Name/email
+        status: "",
+        startDate: "",
+        endDate: ""
+    });
+
     const fetchOrders = useCallback(async () => {
         setIsLoading(true);
         try {
             // Sync React (1-indexed) with Spring (0-indexed)
-            const response = await adminService.getAllOrders(page - 1, 10);
+            const response = await adminService.getAllOrders(
+                page,
+                10,
+                orderFilters.customer,
+                orderFilters.status,
+                orderFilters.startDate,
+                orderFilters.endDate
+            );
+
             setOrders(response.content || []);
             setTotalPages(response.totalPages || 0);
         } catch (error) {
@@ -22,7 +37,7 @@ export function useAdminOrders() {
         } finally {
             setIsLoading(false);
         }
-    }, [page]);
+    }, [page, orderFilters]);
 
     useEffect(() => {
         fetchOrders();
@@ -63,8 +78,10 @@ export function useAdminOrders() {
         totalPages,
         isLoading,
         setPage,
+        orderFilters,
+        setOrderFilters,
         updateStatus,
-        deleteOrder, // Exposed for AdminOrderTab
+        deleteOrder,
         refresh: fetchOrders
     };
 }

@@ -11,6 +11,7 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.UUID;
 
 @RestController
@@ -22,8 +23,15 @@ public class AdminOrderController {
 
     // GET /api/admin/orders -> Paginated list of ALL orders
     @GetMapping
-    public ResponseEntity<Page<OrderResponseDTO>> getAllOrders(@PageableDefault(size = 10) Pageable pageable) {
-        Page<OrderResponseDTO> orders = orderService.getAllOrdersPaginated(pageable)
+    public ResponseEntity<Page<OrderResponseDTO>> getAllOrders(
+            @PageableDefault(size = 10) Pageable pageable,
+            @RequestParam(required = false) String customer,
+            @RequestParam(required = false) OrderStatus status,
+            @RequestParam(required = false) LocalDate startDate,
+            @RequestParam(required = false) LocalDate endDate) {
+
+        Page<OrderResponseDTO> orders = orderService
+                .getAllOrdersPaginated(pageable, customer, status, startDate, endDate)
                 .map(OrderResponseDTO::new);
 
         return ResponseEntity.ok(orders);

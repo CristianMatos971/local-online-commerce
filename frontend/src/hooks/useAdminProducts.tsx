@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { adminService } from "../services/adminService";
 import type { Product } from "../types/Product";
 import toast from "react-hot-toast";
+import { productService } from "../services/productService";
 
 export function useAdminProducts() {
     const [products, setProducts] = useState<Product[]>([]);
@@ -9,20 +10,30 @@ export function useAdminProducts() {
     const [totalPages, setTotalPages] = useState(0);
     const [isLoading, setIsLoading] = useState(false);
 
+    const [filters, setFilters] = useState({
+        search: "",
+        category: "",
+        minPrice: "",
+        maxPrice: ""
+    });
+
     const fetchProducts = useCallback(async () => {
         setIsLoading(true);
         try {
-            const response = await adminService.getProducts(page - 1, 10);
+            const response = await productService.getAll({
+                page: page,
+                pageSize: 10,
+                ...filters
+            });
 
             setProducts(response.content || []);
             setTotalPages(response.totalPages || 0);
         } catch (error) {
             toast.error("Erro ao carregar produtos.");
-            setProducts([]);
         } finally {
             setIsLoading(false);
         }
-    }, [page]);
+    }, [page, filters]);
 
     useEffect(() => {
         fetchProducts();
@@ -53,6 +64,8 @@ export function useAdminProducts() {
         isLoading,
         setPage,
         deleteProduct,
-        refresh: fetchProducts
+        refresh: fetchProducts,
+        filters,
+        setFilters,
     };
 }
