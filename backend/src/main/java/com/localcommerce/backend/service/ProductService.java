@@ -26,39 +26,14 @@ public class ProductService {
 
     private final ProductRepository productRepository;
     private final ProductMapper productMapper;
+    private final CloudinaryService cloudinaryService;
 
-    // Directory to store uploaded files
-    // this will be replaced with cloud storage in the future
-    private final Path root;
-
-    public ProductService(ProductRepository productRepository, ProductMapper productMapper) {
+    public ProductService(ProductRepository productRepository,
+            ProductMapper productMapper,
+            CloudinaryService cloudinaryService) {
         this.productRepository = productRepository;
         this.productMapper = productMapper;
-        try {
-            String projectRoot = new File(".").getCanonicalPath();
-            if (!projectRoot.endsWith("backend")) {
-                this.root = Paths.get(projectRoot, "backend", "uploads");
-            } else {
-                this.root = Paths.get(projectRoot, "uploads");
-            }
-            initializeUploadDir();
-        } catch (IOException e) {
-            throw new RuntimeException("Erro ao localizar diretório do projeto", e);
-        }
-
-        initializeUploadDir();
-    }
-
-    private void initializeUploadDir() {
-        try {
-            Path directory = root.toAbsolutePath().normalize();
-            if (!Files.exists(directory)) {
-                Files.createDirectories(directory);
-                System.out.println("Diretório de uploads criado em: " + directory);
-            }
-        } catch (IOException e) {
-            throw new RuntimeException("Não foi possível inicializar a pasta de uploads!", e);
-        }
+        this.cloudinaryService = cloudinaryService;
     }
 
     // Listing - paginated
@@ -110,20 +85,31 @@ public class ProductService {
         Product product = productRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Product not found for deletion with id: " + id));
 
-        // Deleting associated images from filesystem
-        product.getImages().forEach(img -> {
-            try {
-                String filename = img.getImageUrl().substring(img.getImageUrl().lastIndexOf("/") + 1);
-                Files.deleteIfExists(this.root.resolve(filename));
-            } catch (IOException e) {
-                System.err.println("Failed to delete file: " + img.getImageUrl());
-            }
-        });
+        // TODO: implement a cloudinaryService.deleteImage(imageUrl) to remove images
+        // from cloudinary when product is deleted
 
         productRepository.delete(product);
     }
 
     // -- PRIVATE HELPERS --
+
+    private void handleFileUploads(Product product, List<MultipartFile> files) {
+        if (files == null)
+            return;
+
+        for (MultipartFile file : files) {
+            try {
+                String imageUrl = cloudinaryService.uploadImage(file);
+
+                ProductImage image = new ProductImage();
+                image.setImageUrl(imageUrl);
+                image.setPrimary(product.getImages().isEmpty());
+                product.addImage(image);
+            } catch (IOException e) {
+                throw new RuntimeException("Failed to upload image to Cloudinary: " + e.getMessage());
+            }
+        }
+    }
 
     private void updateProductData(Product p, String n, BigDecimal pr, String d, String c, Integer s) {
         p.setName(n);
@@ -133,35 +119,4 @@ public class ProductService {
         p.setStock(s);
     }
 
-    private void handleFileUploads(Product product, List<MultipartFile> files) {
-        if (files == null)
-            return;
-
-        for (MultipartFile file : files) {
-            String filename = saveFile(file);
-            String imageUrl = "http://localhost:8080/uploads/" + filename;
-
-            ProductImage image = new ProductImage();
-            image.setImageUrl(imageUrl);
-            image.setPrimary(product.getImages().isEmpty());
-            product.addImage(image);
-        }
-    }
-
-    private String saveFile(MultipartFile file) {
-        try {
-            String originalFilename = file.getOriginalFilename();
-            String extension = "";
-
-            if (originalFilename != null && originalFilename.contains(".")) {
-                extension = originalFilename.substring(originalFilename.lastIndexOf("."));
-            }
-
-            String filename = UUID.randomUUID().toString() + extension;
-            Files.copy(file.getInputStream(), this.root.resolve(filename), StandardCopyOption.REPLACE_EXISTING);
-            return filename;
-        } catch (Exception e) {
-            throw new RuntimeException("Error saving file: " + e.getMessage());
-        }
-    }
 }

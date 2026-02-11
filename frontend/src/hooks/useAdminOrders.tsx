@@ -16,17 +16,29 @@ export function useAdminOrders() {
         endDate: ""
     });
 
+    // This is used to debounce filter changes - 500 ms to avoid excessive API calls and database load
+    const [debouncedFilters, setDebouncedFilters] = useState(orderFilters);
+
+    useEffect(() => {
+        const handler = setTimeout(() => {
+            setDebouncedFilters(orderFilters);
+            setPage(1);
+        }, 500);
+
+        return () => clearTimeout(handler);
+    }, [orderFilters]);
+
+
     const fetchOrders = useCallback(async () => {
         setIsLoading(true);
         try {
-            // Sync React (1-indexed) with Spring (0-indexed)
             const response = await adminService.getAllOrders(
-                page,
+                page - 1,
                 10,
-                orderFilters.customer,
-                orderFilters.status,
-                orderFilters.startDate,
-                orderFilters.endDate
+                debouncedFilters.customer,
+                debouncedFilters.status,
+                debouncedFilters.startDate,
+                debouncedFilters.endDate
             );
 
             setOrders(response.content || []);
@@ -37,7 +49,7 @@ export function useAdminOrders() {
         } finally {
             setIsLoading(false);
         }
-    }, [page, orderFilters]);
+    }, [page, debouncedFilters]);
 
     useEffect(() => {
         fetchOrders();

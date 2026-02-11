@@ -1,4 +1,4 @@
-package com.localcommerce.backend.service;
+package com.localcommerce.backend.repository.DatabaseInitialization;
 
 import com.localcommerce.backend.domain.user.User;
 import com.localcommerce.backend.domain.user.UserRole;

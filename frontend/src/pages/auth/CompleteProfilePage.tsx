@@ -66,19 +66,43 @@ export function CompleteProfilePage() {
             return;
         }
 
+        if (name === "phone") {
+            const onlyNumbers = value.replace(/\D/g, "").slice(0, 11);
+            setFormData(prev => ({ ...prev, [name]: onlyNumbers }));
+            return;
+        }
+
+        if (name === "state") {
+            setFormData(prev => ({ ...prev, [name]: value.substring(0, 2).toUpperCase() }));
+            return;
+        }
+
         setFormData(prev => ({ ...prev, [name]: value }));
     };
 
     async function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
+        if (formData.cep.length !== 8) {
+            return toast.error("O CEP deve ter exatamente 8 dígitos.");
+        }
+        if (formData.phone.length < 10) {
+            return toast.error("O telefone deve ter pelo menos 10 dígitos.");
+        }
+        if (formData.state.length !== 2) {
+            return toast.error("O estado deve ter 2 siglas (ex: SP).");
+        }
+
         setIsLoading(true);
 
         try {
+
+            const { email, ...cleanData } = formData;
+
             if (isAuthenticated) {
                 // Logged User - Synchronize with Backend
                 await apiRequest("/auth/complete-profile", {
                     method: "PATCH",
-                    body: JSON.stringify(formData),
+                    body: JSON.stringify(cleanData),
                 });
                 updateUser(formData); // Updates global state and localStorage
             } else {
@@ -138,23 +162,48 @@ export function CompleteProfilePage() {
                                 <label className="block text-sm font-semibold text-slate-700 mb-2">Nome Completo *</label>
                                 <div className="relative">
                                     <User className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
-                                    <input name="fullName" required placeholder="Ex: Paulo Henrique" className="input-field pl-10" value={formData.fullName} onChange={handleChange} />
-                                </div>
+                                    <input
+                                        name="fullName"
+                                        required
+                                        minLength={3}
+                                        maxLength={100}
+                                        placeholder="Ex: Paulo Henrique"
+                                        className="input-field pl-10"
+                                        value={formData.fullName}
+                                        onChange={handleChange}
+                                    />                                </div>
                             </div>
                             <div>
                                 <label className="block text-sm font-semibold text-slate-700 mb-2">Telefone *</label>
                                 <div className="relative">
                                     <Phone className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
-                                    <input name="phone" required placeholder="119XXXXXXXX" className="input-field pl-10" value={formData.phone} onChange={handleChange} />
-                                </div>
+                                    <input
+                                        name="phone"
+                                        required
+                                        type="tel"
+                                        pattern="\d{10,11}"
+                                        title="Telefone deve ter 10 ou 11 dígitos (apenas números)"
+                                        placeholder="119XXXXXXXX"
+                                        className="input-field pl-10"
+                                        value={formData.phone}
+                                        onChange={handleChange}
+                                    />                                </div>
                             </div>
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                             <div>
                                 <label className="block text-sm font-semibold text-slate-700 mb-2">Cep (Somente números) *</label>
-                                <input name="cep" required maxLength={8} placeholder="79792092" className="input-field" value={formData.cep} onChange={handleChange} />
-                            </div>
+                                <input
+                                    name="cep"
+                                    required
+                                    pattern="\d{8}"
+                                    title="O CEP deve conter 8 dígitos"
+                                    placeholder="79792092"
+                                    className="input-field"
+                                    value={formData.cep}
+                                    onChange={handleChange}
+                                />                            </div>
                             <div className="md:col-span-2">
                                 <label className="block text-sm font-semibold text-slate-700 mb-2">Endereço *</label>
                                 <div className="relative">

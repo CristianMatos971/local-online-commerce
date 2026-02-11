@@ -27,11 +27,11 @@ export default function Pagination({
                     disabled:hover:bg-transparent
                 "
             >
-                Previous
+                Anterior
             </button>
 
             <span className="text-sm text-gray-600 select-none">
-                Page <strong>{page}</strong> of {totalPages}
+                Página <strong>{page}</strong> de {totalPages}
             </span>
 
             <button
@@ -52,7 +52,7 @@ export default function Pagination({
                     disabled:hover:bg-blue-600
                 "
             >
-                Next
+                Próxima
             </button>
         </div>
     )

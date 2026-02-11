@@ -43,9 +43,7 @@ export function AdminPage() {
         setPage: setOPage,
         updateStatus,
         orderFilters,
-        setOrderFilters,
-        deleteOrder,
-        refresh: refreshOrders
+        setOrderFilters
     } = useAdminOrders();
 
     // Modals State

@@ -20,6 +20,11 @@ public class RestExceptionHandler {
         return ResponseEntity.badRequest().body(errors);
     }
 
+    @ExceptionHandler(RuntimeException.class)
+    public ResponseEntity<ValidationErrorData> handleRuntimeErrors(RuntimeException ex) {
+        return ResponseEntity.badRequest().body(new ValidationErrorData("error", ex.getMessage()));
+    }
+
     private record ValidationErrorData(String field, String message) {
         public ValidationErrorData(FieldError error) {
             this(error.getField(), error.getDefaultMessage());
