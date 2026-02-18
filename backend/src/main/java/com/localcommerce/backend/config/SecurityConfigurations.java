@@ -23,11 +23,16 @@ public class SecurityConfigurations {
     @Autowired
     private SecurityFilter securityFilter;
 
+    @Autowired
+    private RestAuthenticationEntryPoint restAuthenticationEntryPoint;
+
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception {
         return httpSecurity
                 .csrf(csrf -> csrf.disable()) // Deactivate CSRF protection for APIs since we use tokens
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .exceptionHandling(exception -> exception
+                        .authenticationEntryPoint(restAuthenticationEntryPoint))
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
@@ -47,6 +52,9 @@ public class SecurityConfigurations {
 
                         // Product images and other static resources
                         .requestMatchers("/uploads/**").permitAll()
+
+                        // Payment webhook
+                        .requestMatchers(HttpMethod.POST, "/auth/payments/webhook").permitAll()
 
                         // Admin routes
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")

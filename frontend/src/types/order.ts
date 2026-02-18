@@ -20,6 +20,7 @@ export interface Order {
     clientName: string;
     clientEmail: string;
     clientPhone: string;
+    clientCpf: string;
     address: string;
     number: string;
     neighborhood: string;

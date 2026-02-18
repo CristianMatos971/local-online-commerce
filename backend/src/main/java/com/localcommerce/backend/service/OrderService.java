@@ -3,8 +3,11 @@ package com.localcommerce.backend.service;
 import com.localcommerce.backend.domain.order.*;
 import com.localcommerce.backend.domain.product.Product;
 import com.localcommerce.backend.domain.user.User;
+import com.localcommerce.backend.dto.order.OrderCheckoutResponseDTO;
 import com.localcommerce.backend.dto.order.OrderItemRequestDTO;
 import com.localcommerce.backend.dto.order.OrderRequestDTO;
+import com.localcommerce.backend.dto.order.OrderResponseDTO;
+import com.localcommerce.backend.dto.order.PixPaymentDTO;
 import com.localcommerce.backend.repository.OrderRepository;
 import com.localcommerce.backend.repository.OrderSpecification;
 import com.localcommerce.backend.repository.ProductRepository;
@@ -33,11 +36,14 @@ public class OrderService {
     @Autowired
     private ProductRepository productRepository;
 
+    @Autowired
+    private PaymentService paymentService;
+
     // @Autowired
     // private OrderItemRepository orderItemRepository;
 
     @Transactional
-    public Order createOrder(OrderRequestDTO data) {
+    public OrderCheckoutResponseDTO createOrder(OrderRequestDTO data) {
         Order newOrder = new Order();
 
         // Check if user is authenticated (Optional for Guest Checkout)
@@ -50,6 +56,7 @@ public class OrderService {
         newOrder.setClientName(data.clientName());
         newOrder.setClientEmail(data.clientEmail());
         newOrder.setClientPhone(data.clientPhone());
+        newOrder.setClientCpf(data.clientCpf());
         newOrder.setAddress(data.address());
         newOrder.setNumber(data.number());
         newOrder.setNeighborhood(data.neighborhood());
@@ -102,8 +109,17 @@ public class OrderService {
         newOrder.setTotal(totalOrderPrice);
         newOrder.setItems(orderItems);
 
-        // 4. Save everything
-        return orderRepository.save(newOrder);
+        // Save everything
+        Order savedOrder = orderRepository.save(newOrder);
+
+        PixPaymentDTO pixData = null;
+        if (savedOrder.getPaymentMethod() == PaymentMethod.PIX) {
+            pixData = paymentService.createPixPayment(savedOrder);
+            savedOrder.setPaymentId(pixData.paymentId());
+            orderRepository.save(savedOrder);
+        }
+
+        return new OrderCheckoutResponseDTO(new OrderResponseDTO(savedOrder), pixData);
     }
 
     public Order getOrderById(UUID id) {

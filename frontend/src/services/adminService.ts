@@ -2,6 +2,7 @@ import { apiRequest } from "./api";
 import type { Product } from "../types/Product";
 import type { Order } from "../types/Order"; // Assuming Order is actually your OrderResponseDTO
 import type { PaginatedResponse } from "../types/PaginatedResponse";
+import type { OrderCheckoutResponse } from "../types/OrderCheckoutResponse";
 
 export const adminService = {
     // --- PRODUCTS ---
@@ -82,7 +83,7 @@ export const adminService = {
      * Fetch detailed information about a specific order
      */
     getOrderDetails: (id: string) => {
-        return apiRequest<Order>(`/api/orders/${id}`);
+        return apiRequest<OrderCheckoutResponse>(`/api/orders/${id}`);
     },
 
     deleteOrder: (id: string) => {

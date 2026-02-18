@@ -43,7 +43,7 @@ public class AuthenticationController {
         var user = (User) auth.getPrincipal();
         var token = tokenService.generateToken(user);
 
-        return ResponseEntity.ok(new LoginResponseDTO(token, user.getRole().name(), user.isProfileComplete()));
+        return ResponseEntity.ok(new LoginResponseDTO(token, new UserResponseDTO(user)));
     }
 
     @PostMapping("/register")
@@ -61,7 +61,7 @@ public class AuthenticationController {
 
         // returns token, meaning that after a successful registration, the user is
         // automatically logged in
-        return ResponseEntity.ok(new LoginResponseDTO(token, newUser.getRole().name(), newUser.isProfileComplete()));
+        return ResponseEntity.ok(new LoginResponseDTO(token, new UserResponseDTO(newUser)));
     }
 
     @PatchMapping("/complete-profile")
@@ -71,6 +71,7 @@ public class AuthenticationController {
 
         // Update database with new profile information
         user.setFullName(data.fullName());
+        user.setCpf(data.cpf());
         user.setPhone(data.phone());
         user.setCep(data.cep());
         user.setAddress(data.address());

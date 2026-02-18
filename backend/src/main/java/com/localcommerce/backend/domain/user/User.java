@@ -32,6 +32,9 @@ public class User implements UserDetails {
     @Enumerated(EnumType.STRING)
     private UserRole role;
 
+    @Column(unique = true)
+    private String cpf;
+
     // Optional fields for user profile
     private String fullName;
     private String phone;
@@ -50,7 +53,7 @@ public class User implements UserDetails {
     }
 
     public boolean isProfileComplete() {
-        return fullName != null && phone != null && cep != null && address != null;
+        return fullName != null && phone != null && cep != null && address != null && cpf != null;
     }
 
     @Override

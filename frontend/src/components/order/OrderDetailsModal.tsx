@@ -30,8 +30,7 @@ export function OrderDetailsModal({ isOpen, onClose, orderId, onUpdateStatus }: 
         setIsLoading(true);
         try {
             const data = await adminService.getOrderDetails(orderId);
-            setOrder(data);
-            console.log(data);
+            setOrder(data.order);
         } catch (error) {
             toast.error("Erro ao carregar detalhes do pedido.");
             onClose();
@@ -63,7 +62,7 @@ export function OrderDetailsModal({ isOpen, onClose, orderId, onUpdateStatus }: 
                             <h3 className="text-3xl font-black text-slate-900 tracking-tight uppercase">Detalhes da Venda</h3>
                             {order && (
                                 <span className="px-4 py-1.5 rounded-xl bg-blue-600 text-white text-sm font-black">
-                                    #{order.id.split('-')[0].toUpperCase()}
+                                    ID: {order.id}
                                 </span>
                             )}
                         </div>

@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { apiRequest } from "../../services/api";
-import { MapPin, Phone, User, Home, ArrowRight, Mail } from "lucide-react";
+import { MapPin, Phone, User as UserIcon, Home, ArrowRight, Mail } from "lucide-react";
 import { Navbar } from "../../components/layout/Navbar";
 import { Footer } from "../../components/layout/Footer";
 import { useAuth } from "../../context/AuthContext";
@@ -19,6 +19,7 @@ export function CompleteProfilePage() {
     const [formData, setFormData] = useState({
         email: "",
         fullName: "",
+        cpf: "",
         phone: "",
         cep: "",
         address: "",
@@ -33,10 +34,10 @@ export function CompleteProfilePage() {
     useEffect(() => {
         if (!authLoading) {
             if (isAuthenticated && user) {
-                setFormData(prev => ({
-                    ...prev,
-                    email: user.email,
+                setFormData({
+                    email: user.email || "",
                     fullName: user.fullName || "",
+                    cpf: user.cpf || "",
                     phone: user.phone || "",
                     cep: user.cep || "",
                     address: user.address || "",
@@ -45,7 +46,7 @@ export function CompleteProfilePage() {
                     state: user.state || "",
                     neighborhood: user.neighborhood || "",
                     complement: user.complement || ""
-                }));
+                });
             } else {
                 const savedData = localStorage.getItem('@LocalCommerce:user');
                 if (savedData) {
@@ -54,7 +55,7 @@ export function CompleteProfilePage() {
                 }
             }
         }
-    }, [isAuthenticated, user, navigate]);
+    }, [isAuthenticated, user, navigate, authLoading]);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
@@ -62,6 +63,12 @@ export function CompleteProfilePage() {
         // Logic to allow only numbers in the CEP field
         if (name === "cep") {
             const onlyNumbers = value.replace(/\D/g, "");
+            setFormData(prev => ({ ...prev, [name]: onlyNumbers }));
+            return;
+        }
+
+        if (name === "cpf") {
+            const onlyNumbers = value.replace(/\D/g, "").slice(0, 11);
             setFormData(prev => ({ ...prev, [name]: onlyNumbers }));
             return;
         }
@@ -90,6 +97,10 @@ export function CompleteProfilePage() {
         }
         if (formData.state.length !== 2) {
             return toast.error("O estado deve ter 2 siglas (ex: SP).");
+        }
+
+        if (formData.cpf.length !== 11) {
+            return toast.error("O CPF deve ter exatamente 11 dígitos.");
         }
 
         setIsLoading(true);
@@ -161,7 +172,7 @@ export function CompleteProfilePage() {
                             <div>
                                 <label className="block text-sm font-semibold text-slate-700 mb-2">Nome Completo *</label>
                                 <div className="relative">
-                                    <User className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+                                    <UserIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
                                     <input
                                         name="fullName"
                                         required
@@ -172,6 +183,22 @@ export function CompleteProfilePage() {
                                         value={formData.fullName}
                                         onChange={handleChange}
                                     />                                </div>
+                            </div>
+                            <div>
+                                <label className="block text-sm font-semibold text-slate-700 mb-2">CPF (Apenas números) *</label>
+                                <div className="relative">
+                                    <UserIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+                                    <input
+                                        name="cpf"
+                                        required
+                                        pattern="\d{11}"
+                                        title="O CPF deve conter 11 dígitos"
+                                        placeholder="Ex: 12345678901"
+                                        className="input-field pl-10"
+                                        value={formData.cpf}
+                                        onChange={handleChange}
+                                    />
+                                </div>
                             </div>
                             <div>
                                 <label className="block text-sm font-semibold text-slate-700 mb-2">Telefone *</label>

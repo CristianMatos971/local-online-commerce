@@ -31,22 +31,32 @@ public class SecurityFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
-        var token = recoverToken(request);
-        if (token != null) {
-            var login = tokenService.validateToken(token);
 
-            if (login != null) {
-                UserDetails user = userDetailsService.loadUserByUsername(login);
+        if (request.getRequestURI().equals("/auth/payments/webhook")) {
+            filterChain.doFilter(request, response);
+            return;
+        }
 
-                if (user != null) {
-                    var authentication = new UsernamePasswordAuthenticationToken(
-                            user, null, user.getAuthorities());
+        try {
+            var token = recoverToken(request);
+            if (token != null) {
+                var login = tokenService.validateToken(token);
 
-                    SecurityContextHolder.getContext().setAuthentication(authentication);
+                if (login != null) {
+                    UserDetails user = userDetailsService.loadUserByUsername(login);
+
+                    if (user != null) {
+                        var authentication = new UsernamePasswordAuthenticationToken(
+                                user, null, user.getAuthorities());
+
+                        SecurityContextHolder.getContext().setAuthentication(authentication);
+                    }
                 }
             }
+            filterChain.doFilter(request, response);
+        } catch (RuntimeException e) {
+            SecurityContextHolder.clearContext();
         }
-        filterChain.doFilter(request, response);
     }
 
     private String recoverToken(HttpServletRequest request) {

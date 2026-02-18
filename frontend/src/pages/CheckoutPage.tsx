@@ -45,6 +45,7 @@ export default function CheckoutPage() {
                 clientName: deliveryData.fullName,
                 clientEmail: deliveryData.email,
                 clientPhone: deliveryData.phone,
+                clientCpf: deliveryData.cpf,
                 address: deliveryData.address,
                 number: deliveryData.number,
                 neighborhood: deliveryData.neighborhood,
@@ -60,7 +61,8 @@ export default function CheckoutPage() {
             };
 
             // Call the OrderService to send to backend
-            const orderId = await OrderService.createOrder(orderPayload);
+            const response = await OrderService.createOrder(orderPayload);
+            const { order, pixData } = response;
 
             setIsFinished(true);
             toast.success("Pedido criado com sucesso!");
@@ -68,7 +70,7 @@ export default function CheckoutPage() {
             // simulating authentication for guests: we store the order ID in localStorage to show in their history later
             if (!isAuthenticated) {
                 const guestOrders = JSON.parse(localStorage.getItem('@LocalCommerce:guestOrders') || '[]');
-                guestOrders.push(orderId);
+                guestOrders.push(order.id);
                 localStorage.setItem('@LocalCommerce:guestOrders', JSON.stringify(guestOrders));
             }
 
@@ -76,7 +78,7 @@ export default function CheckoutPage() {
             clearCart();
 
             // Redirect to the Tracking/Success page with the new Order ID
-            navigate(`/orders/${orderId}`);
+            navigate(`/orders/${order.id}`, { state: { pixData } });
         } catch (error: any) {
             console.error("Erro ao processar pedido:", error);
             toast.error(error.message || "Falha ao processar o pedido. Verifique o estoque.");
@@ -121,6 +123,7 @@ export default function CheckoutPage() {
                                 <p className="text-xl font-bold text-slate-900">{deliveryData.fullName}</p>
                                 <p className="text-slate-600 font-medium">{deliveryData.phone}</p>
                                 <p className="text-slate-500 italic">{deliveryData.email}</p>
+                                <p className="text-slate-500 italic">cpf: {deliveryData.cpf}</p>
                             </div>
 
                             <div className="pt-6 border-t border-slate-100 space-y-2">

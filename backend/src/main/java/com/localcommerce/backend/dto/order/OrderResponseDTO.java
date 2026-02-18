@@ -17,6 +17,7 @@ public record OrderResponseDTO(
         String clientName,
         String clientEmail,
         String clientPhone,
+        String clientCpf,
 
         String address,
         String number,
@@ -38,6 +39,7 @@ public record OrderResponseDTO(
                 order.getClientName(),
                 order.getClientEmail(),
                 order.getClientPhone(),
+                order.getClientCpf(),
 
                 order.getAddress(),
                 order.getNumber(),

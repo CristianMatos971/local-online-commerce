@@ -10,6 +10,7 @@ interface User {
     isComplete: boolean;
 
     //Complete profile fields
+    cpf?: string;
     fullName?: string;
     phone?: string;
     cep?: string;
@@ -62,7 +63,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                     setUser(freshUser);
                     localStorage.setItem('@LocalCommerce:user', JSON.stringify(freshUser));
                 } catch (error) {
-                    console.error("Session validation failed");
+                    logout();
                 }
             }
             setLoading(false);
@@ -83,7 +84,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const login = async (email: string, password: string) => {
         try {
-            const response = await apiRequest<{ token: string, role: 'ADMIN' | 'USER', profileComplete: boolean }>(
+            const response = await apiRequest<{
+                token: string,
+                user: User
+            }>(
                 '/auth/login',
                 {
                     method: 'POST',
@@ -91,11 +95,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 }
             );
 
-            const userData: User = {
-                email,
-                role: response.role,
-                isComplete: response.profileComplete
-            };
+            const userData: User = response.user;
 
             localStorage.setItem('@LocalCommerce:token', response.token);
             localStorage.setItem('@LocalCommerce:user', JSON.stringify(userData));
@@ -111,7 +111,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const register = async (email: string, password: string) => {
         try {
-            const response = await apiRequest<{ token: string, role: 'ADMIN' | 'USER', profileComplete: boolean }>(
+            const response = await apiRequest<{
+                token: string,
+                user: User
+            }>(
                 '/auth/register',
                 {
                     method: 'POST',
@@ -119,11 +122,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 }
             );
 
-            const userData: User = {
-                email,
-                role: response.role,
-                isComplete: response.profileComplete
-            };
+            const userData = response.user;
 
             localStorage.setItem('@LocalCommerce:token', response.token);
             localStorage.setItem('@LocalCommerce:user', JSON.stringify(userData));

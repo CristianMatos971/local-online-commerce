@@ -1,15 +1,18 @@
 import { apiRequest } from "./api";
 import type { Order } from "../types/Order";
+import type { OrderCheckoutResponse } from "../types/OrderCheckoutResponse";
 
 export const OrderService = {
     /**
      * Fetch a specific order by its UUID
      */
-    async getOrderById(id: string): Promise<Order> {
+    async getOrderById(id: string): Promise<OrderCheckoutResponse> {
         if (typeof id !== 'string' || id.includes('[object')) {
             throw new Error("ID de pedido inválido fornecido.");
         }
-        return apiRequest<Order>(`/api/orders/${id}`);
+        const response = await apiRequest<OrderCheckoutResponse>(`/api/orders/${id}`);
+
+        return response;
     },
 
     /**
@@ -22,13 +25,11 @@ export const OrderService = {
     /**
      * Create a new order (Guest or Auth)
      */
-    async createOrder(orderData: any): Promise<string> {
-        // Returns the created order ID
-        const response = await apiRequest<any>("/api/orders", {
-            method: "POST",
-            body: JSON.stringify(orderData),
+    createOrder: async (payload: any): Promise<OrderCheckoutResponse> => {
+        const response = await apiRequest<OrderCheckoutResponse>('/api/orders', {
+            method: 'POST',
+            body: JSON.stringify(payload)
         });
-
-        return typeof response === 'object' ? response.id : response;
-    }
+        return response;
+    },
 };

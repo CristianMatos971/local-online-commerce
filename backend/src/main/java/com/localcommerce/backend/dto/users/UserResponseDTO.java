@@ -7,6 +7,7 @@ import java.util.UUID;
 public record UserResponseDTO(
                 UUID id,
                 String email,
+                String cpf,
                 String fullName,
                 String phone,
                 String cep,
@@ -23,6 +24,7 @@ public record UserResponseDTO(
                 this(
                                 user.getId(),
                                 user.getEmail(),
+                                user.getCpf(),
                                 user.getFullName(),
                                 user.getPhone(),
                                 user.getCep(),

@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { useParams } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { Navbar } from "../components/layout/Navbar";
 import { Footer } from "../components/layout/Footer";
@@ -11,10 +11,18 @@ import toast from "react-hot-toast";
 import { PackageSearch, History } from "lucide-react";
 import { OrderService } from "../services/orderService";
 import { formatOrderStatus, formatPaymentMethod } from "../components/order/OrderUtils";
+import type { OrderCheckoutResponse } from "../types/OrderCheckoutResponse";
+import type { PixPayment } from "../types/OrderCheckoutResponse";
 
-
+interface LocationState {
+    pixData?: PixPayment;
+}
 export default function OrdersPage() {
     const { orderId } = useParams<{ orderId: string }>();
+    const location = useLocation();
+    const state = location.state as LocationState;
+    const [pixData, setPixData] = useState<PixPayment | null>(state?.pixData || null);
+
     const { isAuthenticated } = useAuth();
 
     const [searchId, setSearchId] = useState("");
@@ -31,8 +39,9 @@ export default function OrdersPage() {
 
         setLoading(true);
         try {
-            const data = await OrderService.getOrderById(cleanId);
-            setCurrentOrder(data);
+            const response = await OrderService.getOrderById(cleanId) as unknown as OrderCheckoutResponse;
+            setCurrentOrder(response.order);
+            setPixData(response.pixData);
             setSearchId("");
         } catch (err) {
             toast.error("Pedido não encontrado.");
@@ -58,9 +67,9 @@ export default function OrdersPage() {
 
                 if (!id || typeof id !== 'string' || id.includes('[object')) continue;
 
-                const order = await OrderService.getOrderById(id);
-                if (order.status !== 'DELIVERED' && order.status !== 'CANCELLED') {
-                    fetchedOrders.push(order);
+                const response = await OrderService.getOrderById(id);
+                if (response.order.status !== 'DELIVERED' && response.order.status !== 'CANCELLED') {
+                    fetchedOrders.push(response.order);
                     activeIds.push(id);
                 }
             } catch (err) {
@@ -105,6 +114,31 @@ export default function OrdersPage() {
             fetchSingleOrder(orderId);
         }
     }, [orderId, fetchSingleOrder]);
+
+
+    //Pix payment Pooling:
+    useEffect(() => {
+        let interval: ReturnType<typeof setInterval>;
+
+        if (currentOrder && currentOrder.status === 'PENDING' && currentOrder.paymentMethod === 'PIX') {
+            interval = setInterval(async () => {
+                try {
+                    const updatedOrder = await OrderService.getOrderById(currentOrder.id);
+                    if (updatedOrder.order.status !== 'PENDING') {
+                        setCurrentOrder(updatedOrder.order);
+                        toast.success("Pagamento confirmado!");
+                        clearInterval(interval);
+                    }
+                } catch (e) {
+                    console.error("Erro ao sincronizar status do pagamento");
+                }
+            }, 5000);
+        }
+
+        return () => {
+            if (interval) clearInterval(interval);
+        };
+    }, [currentOrder]);
 
     return (
         <div className="flex flex-col min-h-screen bg-slate-50 font-sans antialiased">
@@ -152,6 +186,7 @@ export default function OrdersPage() {
                                         total={currentOrder.total}
                                         method={currentOrder.paymentMethod}
                                         status={currentOrder.status}
+                                        pixData={pixData}
                                     />
                                     <OrderCard order={currentOrder} />
                                 </div>
@@ -188,7 +223,7 @@ export default function OrdersPage() {
                                 history.map((order) => (
                                     <button
                                         key={order.id}
-                                        onClick={() => setCurrentOrder(order)}
+                                        onClick={() => fetchSingleOrder(order.id)}
                                         className={`w-full text-left p-5 rounded-[24px] border-2 transition-all duration-300 group ${currentOrder?.id === order.id
                                             ? "border-blue-600 bg-blue-50 shadow-lg scale-[1.01]"
                                             : "border-transparent bg-white hover:border-slate-200 shadow-sm"

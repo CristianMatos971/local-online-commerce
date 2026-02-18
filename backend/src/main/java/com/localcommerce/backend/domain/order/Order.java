@@ -8,6 +8,7 @@ import java.util.UUID;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.localcommerce.backend.domain.user.User;
 import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -52,10 +53,14 @@ public class Order {
 
     private BigDecimal total;
 
+    @Column(name = "payment_id")
+    private String paymentId; // For PIX payments, store the Mercado Pago payment ID to check status later
+
     // Shipping details
     private String clientName;
     private String clientEmail;
     private String clientPhone;
+    private String clientCpf;
     private String address;
     private String number;
     private String neighborhood;
