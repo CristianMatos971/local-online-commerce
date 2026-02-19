@@ -9,6 +9,7 @@ import { User, Package, Edit3, CreditCard, Banknote, QrCode, ArrowRight, Minus, 
 import toast from "react-hot-toast";
 
 type PaymentMethod = "PIX" | "CASH" | "CARD_ON_DELIVERY";
+const MIN_ORDER_VALUE = 15.00;
 
 export default function CheckoutPage() {
     const navigate = useNavigate();
@@ -38,6 +39,14 @@ export default function CheckoutPage() {
     }, [deliveryData, cart.length, navigate]);
 
     const handlePlaceOrder = async () => {
+        if (cartTotalPrice < MIN_ORDER_VALUE) {
+            toast.error(`O valor mínimo para pedidos é R$ ${MIN_ORDER_VALUE.toFixed(2)}. Adicione mais itens!`, {
+                icon: '🛒',
+                duration: 4000
+            });
+            return;
+        }
+
         setIsProcessing(true);
         try {
             // Mapping frontend data to the Backend DTO format
@@ -257,10 +266,19 @@ export default function CheckoutPage() {
                                 </div>
                             </div>
 
+                            {cartTotalPrice < MIN_ORDER_VALUE && (
+                                <div className="mb-4 p-3 bg-amber-50 border border-amber-200 rounded-xl flex items-center gap-2">
+                                    <Package size={18} className="text-amber-600 shrink-0" />
+                                    <p className="text-xs text-amber-800 font-medium">
+                                        Faltam <span className="font-bold text-amber-600">R$ {(MIN_ORDER_VALUE - cartTotalPrice).toFixed(2)}</span> para atingir o valor mínimo de R$ {MIN_ORDER_VALUE.toFixed(2)}.
+                                    </p>
+                                </div>
+                            )}
+
                             <button
                                 onClick={handlePlaceOrder}
-                                disabled={isProcessing || cart.length === 0}
-                                className="w-full bg-blue-600 hover:bg-blue-700 text-white font-black py-4 rounded-xl shadow-lg shadow-blue-600/30 flex items-center justify-center gap-2 transition-all active:scale-95 disabled:opacity-50"
+                                disabled={isProcessing || cart.length === 0 || cartTotalPrice < MIN_ORDER_VALUE}
+                                className="w-full bg-blue-600 hover:bg-blue-700 text-white font-black py-4 rounded-xl shadow-lg shadow-blue-600/30 flex items-center justify-center gap-2 transition-all active:scale-95 disabled:opacity-50 disabled:grayscale-[0.5] disabled:cursor-not-allowed"
                             >
                                 {isProcessing ? (
                                     <div className="w-6 h-6 border-2 border-white border-t-transparent rounded-full animate-spin"></div>

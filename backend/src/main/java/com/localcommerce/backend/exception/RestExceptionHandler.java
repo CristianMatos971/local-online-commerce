@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.util.List;
+import java.util.Map;
 
 @RestControllerAdvice
 public class RestExceptionHandler {
@@ -16,13 +17,17 @@ public class RestExceptionHandler {
         var errors = ex.getFieldErrors().stream()
                 .map(ValidationErrorData::new)
                 .toList();
-
         return ResponseEntity.badRequest().body(errors);
     }
 
+    @ExceptionHandler(org.springframework.security.authentication.BadCredentialsException.class)
+    public ResponseEntity<Map<String, String>> handleBadCredentials() {
+        return ResponseEntity.status(401).body(Map.of("message", "E-mail ou senha inválidos."));
+    }
+
     @ExceptionHandler(RuntimeException.class)
-    public ResponseEntity<ValidationErrorData> handleRuntimeErrors(RuntimeException ex) {
-        return ResponseEntity.badRequest().body(new ValidationErrorData("error", ex.getMessage()));
+    public ResponseEntity<Map<String, String>> handleRuntimeErrors(RuntimeException ex) {
+        return ResponseEntity.badRequest().body(Map.of("message", ex.getMessage()));
     }
 
     private record ValidationErrorData(String field, String message) {

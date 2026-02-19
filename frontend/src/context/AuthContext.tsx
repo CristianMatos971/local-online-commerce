@@ -104,8 +104,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             toast.success('Bem-vindo de volta!');
             navigate('/');
         } catch (error: any) {
-            toast.error(error.message || 'Erro na autenticação.');
-            throw error;
+            throw new Error("E-mail ou senha incorretos.");
         }
     };
 
@@ -131,7 +130,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             toast.success("Conta criada! Complete seu perfil para continuar.");
             navigate('/complete-profile');
         } catch (error: any) {
-            toast.error(error.message || 'Erro ao criar conta.');
+            toast.error("Erro ao registrar: " + (error.message || 'Tente novamente.'));
             throw error;
         }
     };

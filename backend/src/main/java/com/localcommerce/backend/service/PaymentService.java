@@ -1,12 +1,17 @@
 package com.localcommerce.backend.service;
 
+import java.util.UUID;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.localcommerce.backend.domain.order.Order;
+import com.localcommerce.backend.domain.order.OrderItem;
 import com.localcommerce.backend.domain.order.OrderStatus;
+import com.localcommerce.backend.domain.product.Product;
 import com.localcommerce.backend.dto.order.PixPaymentDTO;
 import com.localcommerce.backend.repository.OrderRepository;
+import com.localcommerce.backend.repository.ProductRepository;
 import com.mercadopago.client.common.IdentificationRequest;
 import com.mercadopago.client.payment.PaymentClient;
 import com.mercadopago.client.payment.PaymentCreateRequest;
@@ -22,6 +27,9 @@ public class PaymentService {
 
     @Autowired
     private OrderRepository orderRepository;
+
+    @Autowired
+    private ProductRepository productRepository;
 
     public PixPaymentDTO createPixPayment(Order order) {
         try {
@@ -63,38 +71,26 @@ public class PaymentService {
 
     @Transactional
     public void processWebhook(String paymentId) {
-        System.out.println(">>> Iniciando processamento do ID: " + paymentId);
         try {
-            // search for the payment in Mercado Pago to get the latest status
             PaymentClient client = new PaymentClient();
             Payment payment = client.get(Long.valueOf(paymentId));
 
-            System.out.println(">>> Status no Mercado Pago: " + payment.getStatus());
+            Order order = orderRepository.findByIdWithItems(UUID.fromString(paymentId))
+                    .orElseThrow(() -> new RuntimeException("Ordem não encontrada: " + paymentId));
 
-            // Using pending status as approved status for testing, in production you should
-            // check for "approved" status
-            // TODO: CRITICAL! Change this to "approved" before going to production
-            // if ("approved".equals(payment.getStatus()) ||
-            // "pending".equals(payment.getStatus())) {
-            if ("approved".equals(payment.getStatus()) || "pending".equals(payment.getStatus())
-                    || "in_process".equals(payment.getStatus())) {
-                // Find the order associated with this payment ID
-                Order order = orderRepository.findByPaymentId(paymentId)
-                        .orElseThrow(() -> new RuntimeException("Ordem não encontrada para o pagamento: " + paymentId));
+            String status = payment.getStatus();
 
+            if ("approved".equals(status)) {
                 if (order.getStatus() != OrderStatus.PAID) {
                     order.setStatus(OrderStatus.PAID);
                     orderRepository.save(order);
-                    System.out.println("Pedido #" + order.getId() + " confirmado via PIX!");
                 }
+            } else if ("cancelled".equals(status) || "rejected".equals(status)) {
+                this.handleCancellation(order);
             }
-        } catch (MPApiException e) {
-            System.err.println("Causa do Erro MP: " + e.getApiResponse().getContent());
-            System.err.println("Status Code: " + e.getApiResponse().getStatusCode());
-            throw new RuntimeException("Erro Mercado Pago: " + e.getApiResponse().getContent());
-        } catch (MPException e) {
-            e.printStackTrace();
-            throw new RuntimeException("Erro SDK: " + e.getMessage());
+
+        } catch (Exception e) {
+            throw new RuntimeException("Erro ao processar webhook: " + e.getMessage());
         }
     }
 
@@ -111,5 +107,20 @@ public class PaymentService {
             System.err.println("Erro ao recuperar dados do PIX: " + e.getMessage());
             return null;
         }
+    }
+
+    private void handleCancellation(Order order) {
+        if (order.getStatus() == OrderStatus.CANCELLED || order.getStatus() == OrderStatus.PAID) {
+            return;
+        }
+
+        for (OrderItem item : order.getItems()) {
+            Product product = item.getProduct();
+            product.setStock(product.getStock() + item.getQuantity());
+            productRepository.save(product);
+        }
+
+        order.setStatus(OrderStatus.CANCELLED);
+        orderRepository.save(order);
     }
 }

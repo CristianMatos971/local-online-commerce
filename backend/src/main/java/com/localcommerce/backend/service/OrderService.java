@@ -13,6 +13,7 @@ import com.localcommerce.backend.repository.OrderSpecification;
 import com.localcommerce.backend.repository.ProductRepository;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -39,8 +40,8 @@ public class OrderService {
     @Autowired
     private PaymentService paymentService;
 
-    // @Autowired
-    // private OrderItemRepository orderItemRepository;
+    @Value("${order.min-value}")
+    private BigDecimal minOrderValue;
 
     @Transactional
     public OrderCheckoutResponseDTO createOrder(OrderRequestDTO data) {
@@ -108,6 +109,10 @@ public class OrderService {
 
         newOrder.setTotal(totalOrderPrice);
         newOrder.setItems(orderItems);
+
+        if (totalOrderPrice.compareTo(minOrderValue) < 0) {
+            throw new RuntimeException("O valor mínimo do pedido é R$ " + minOrderValue);
+        }
 
         // Save everything
         Order savedOrder = orderRepository.save(newOrder);
