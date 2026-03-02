@@ -1,7 +1,8 @@
-import { Link } from "react-router-dom"; // Importar o Link
+import { Link } from "react-router-dom";
 import type { Product } from "../../types/Product";
 import toast from 'react-hot-toast';
 import { useCart } from "../../context/CartContext";
+import { Plus } from "lucide-react";
 
 type Props = {
     product: Product
@@ -16,53 +17,71 @@ export function ProductCard({ product }: Props) {
         : PLACEHOLDER;
 
     const handleAdd = (e: React.MouseEvent) => {
-        e.preventDefault(); // Stops add button to redirect to details page
-        e.stopPropagation(); // Prevents the click from bubbling up to the Link
+        e.preventDefault();
+        e.stopPropagation();
 
         addToCart(product, 1);
 
-        toast.success(`${product.name} adicionado ao carrinho!`, {
+        toast.success(`${product.name} no carrinho!`, {
             position: "bottom-right",
-            style: { borderRadius: '10px', background: '#333', color: '#fff' }
+            style: {
+                borderRadius: '12px',
+                background: '#0f172a',
+                color: '#fff',
+                fontSize: '12px',
+                fontWeight: 'bold'
+            }
         });
     };
 
     return (
         <Link
             to={`/product/${product.id}`}
-            className="bg-white border rounded-xl p-3 flex flex-col h-full hover:shadow-md hover:border-blue-200 transition group"
+            className="group relative bg-white rounded-[2rem] p-4 flex flex-col h-full hover:shadow-2xl hover:shadow-slate-200 transition-all duration-500 border border-slate-100/50"
         >
-            <div className="w-full aspect-square rounded-lg overflow-hidden bg-slate-100">
+            <div className="relative w-full aspect-[4/5] rounded-[1.5rem] overflow-hidden bg-slate-50 flex items-center justify-center">
                 <img
                     src={displayImage}
                     alt={product.name}
-                    className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                    className="
+                        w-full h-full 
+                        object-contain 
+                        p-4 
+                        group-hover:scale-110 
+                        transition-transform 
+                        duration-700
+                    "
                 />
+
+                <div className="absolute top-3 left-3">
+                    <span className="px-3 py-1 rounded-full bg-white/90 backdrop-blur-md text-[10px] font-black uppercase tracking-widest text-slate-900 shadow-sm">
+                        {product.category || "Geral"}
+                    </span>
+                </div>
             </div>
 
-            <div className="flex flex-col gap-1 mt-2 flex-1">
-                <h3 className="font-semibold text-gray-800 text-sm line-clamp-1 group-hover:text-blue-600 transition">
+            <div className="flex flex-col gap-2 mt-5 flex-1 px-1">
+                <h3 className="font-bold text-slate-900 text-base leading-tight group-hover:text-blue-600 transition-colors line-clamp-1">
                     {product.name}
                 </h3>
 
-                <p className="text-xs text-gray-500 line-clamp-2">
+                <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed font-medium opacity-80">
                     {product.description}
                 </p>
 
-                <span className="w-30 px-2 py-1 rounded-full bg-green-100 text-blue-700 text-xs font-bold uppercase tracking-wider">
-                    {product.category || "Outros"}
-                </span>
-
-                <div className="mt-auto flex items-center justify-between pt-2">
-                    <span className="font-bold text-blue-700 text-sm">
-                        ${product.price.toFixed(2)}
-                    </span>
+                <div className="mt-auto flex items-center justify-between pt-4">
+                    <div className="flex flex-col">
+                        <span className="text-[10px] uppercase font-black text-slate-400 tracking-tighter">Preço</span>
+                        <span className="font-black text-slate-900 text-lg tracking-tight">
+                            R$ {product.price.toFixed(2)}
+                        </span>
+                    </div>
 
                     <button
                         onClick={handleAdd}
-                        className="text-xs px-3 py-1.5 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition z-10"
+                        className="flex items-center justify-center w-10 h-10 rounded-2xl bg-slate-900 text-white hover:bg-blue-600 hover:scale-110 transition-all active:scale-95 shadow-lg shadow-slate-200"
                     >
-                        Add
+                        <Plus size={20} strokeWidth={3} />
                     </button>
                 </div>
             </div>

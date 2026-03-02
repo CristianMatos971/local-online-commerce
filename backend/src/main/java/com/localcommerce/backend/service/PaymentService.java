@@ -75,7 +75,7 @@ public class PaymentService {
             PaymentClient client = new PaymentClient();
             Payment payment = client.get(Long.valueOf(paymentId));
 
-            Order order = orderRepository.findByIdWithItems(UUID.fromString(paymentId))
+            Order order = orderRepository.findByPaymentIdWithItems(paymentId)
                     .orElseThrow(() -> new RuntimeException("Ordem não encontrada: " + paymentId));
 
             String status = payment.getStatus();

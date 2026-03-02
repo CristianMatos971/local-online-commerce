@@ -1,10 +1,10 @@
-import { use, useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useProductDetails } from "../hooks/useProductDetails";
 import { Navbar } from "../components/layout/Navbar";
 import { Footer } from "../components/layout/Footer";
-import { ChevronLeft, ChevronRight, Minus, Plus, ShoppingCart, CreditCard } from "lucide-react";
-import toast, { Toaster } from "react-hot-toast"; // Importar Toaster
+import { ChevronLeft, ChevronRight, Minus, Plus, ShoppingCart, CreditCard, ShieldCheck, Truck } from "lucide-react";
+import toast, { Toaster } from "react-hot-toast";
 import { useCart } from "../context/CartContext";
 
 export function ProductDetailsPage() {
@@ -33,80 +33,93 @@ export function ProductDetailsPage() {
 
     const handleAddToCart = () => {
         if (product) {
-
             addToCart(product, quantity);
-
-            toast.success(`${quantity}x ${product.name} adicionado ao carrinho!`, {
-                position: "bottom-right"
+            toast.success(`${quantity}x ${product.name} no carrinho!`, {
+                position: "bottom-right",
+                style: { borderRadius: '12px', background: '#0f172a', color: '#fff' }
             });
         }
     };
 
     const handleCheckout = () => {
         handleAddToCart();
-        setTimeout(() => navigate("/cart"), 1000);
+        setTimeout(() => navigate("/cart"), 800);
     };
 
     if (error) {
         return (
-            <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50">
-                <p className="text-xl text-gray-600 mb-4">{error}</p>
-                <Link to="/" className="text-blue-600 hover:underline font-medium">Voltar para a Home</Link>
+            <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 p-4 text-center">
+                <div className="bg-white p-8 rounded-3xl shadow-xl max-w-md">
+                    <p className="text-xl text-slate-600 mb-6 font-medium">{error}</p>
+                    <Link to="/" className="inline-flex items-center gap-2 bg-blue-600 text-white px-6 py-3 rounded-full font-bold hover:bg-blue-700 transition-all">
+                        <ChevronLeft size={20} /> Voltar para a Loja
+                    </Link>
+                </div>
             </div>
         );
     }
 
     return (
-        <div className="min-h-screen bg-slate-200 flex flex-col">
-            <Toaster /> {/* Added so that toast notifications work */}
+        <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
+            <Toaster />
             <Navbar />
 
-            <main className="flex-1 max-w-7xl mx-auto px-4 py-12 w-full">
-                <Link to="/" className="text-sm text-slate-600 hover:text-blue-600 mb-8 inline-flex items-center gap-2 transition-colors font-medium">
-                    <ChevronLeft size={16} /> Voltar para produtos
+            <main className="flex-1 max-w-7xl mx-auto px-4 py-8 md:py-12 w-full">
+                {/* Breadcrumb minimalista */}
+                <Link to="/" className="group text-sm text-slate-500 hover:text-blue-600 mb-10 inline-flex items-center gap-2 transition-all font-bold uppercase tracking-widest">
+                    <div className="bg-white p-2 rounded-full shadow-sm group-hover:bg-blue-50 transition-colors">
+                        <ChevronLeft size={16} />
+                    </div>
+                    Voltar
                 </Link>
 
                 {isLoading || !product ? (
-                    <div className="bg-white rounded-3xl p-8 shadow-sm grid grid-cols-1 md:grid-cols-2 gap-12 animate-pulse">
-                        <div className="aspect-square bg-slate-200 rounded-2xl" />
-                        <div className="space-y-6">
-                            <div className="h-10 bg-slate-200 w-3/4 rounded-lg" />
-                            <div className="h-6 bg-slate-200 w-1/4 rounded-lg" />
-                            <div className="h-24 bg-slate-200 w-full rounded-lg" />
+                    <div className="bg-white rounded-[2.5rem] p-8 shadow-2xl shadow-slate-200/50 grid grid-cols-1 md:grid-cols-2 gap-12 animate-pulse">
+                        <div className="aspect-square bg-slate-100 rounded-[2rem]" />
+                        <div className="space-y-8">
+                            <div className="space-y-4">
+                                <div className="h-4 bg-slate-100 w-24 rounded-full" />
+                                <div className="h-12 bg-slate-100 w-3/4 rounded-2xl" />
+                            </div>
+                            <div className="h-32 bg-slate-100 w-full rounded-3xl" />
+                            <div className="h-16 bg-slate-100 w-full rounded-2xl" />
                         </div>
                     </div>
                 ) : (
-                    <div className="bg-white rounded-3xl p-6 md:p-10 shadow-xl border border-slate-400 grid grid-cols-1 md:grid-cols-2 gap-12">
+                    <div className="bg-white rounded-[2.5rem] p-4 md:p-10 shadow-2xl shadow-slate-200/60 border border-white/50 grid grid-cols-1 lg:grid-cols-2 gap-16">
 
-                        {/* Images column */}
+                        {/* Coluna da Galeria */}
                         <div className="flex flex-col gap-6">
-                            <div className="relative aspect-square rounded-2xl overflow-hidden bg-slate-50 group border border-slate-400">
+                            <div className="relative aspect-square rounded-[2rem] overflow-hidden bg-slate-50 flex items-center justify-center group">
                                 <img
                                     src={product.imageUrls && product.imageUrls.length > 0
                                         ? product.imageUrls[selectedImage]
                                         : '/assets/placeholder.png'}
                                     alt={product.name}
-                                    className="w-full h-full object-cover"
+                                    className="w-full h-full object-contain p-8 group-hover:scale-105 transition-transform duration-700"
                                 />
 
                                 {product.imageUrls && product.imageUrls.length > 1 && (
-                                    <>
-                                        <button onClick={prevImage} className="absolute left-4 top-1/2 -translate-y-1/2 p-2 rounded-full bg-white/70 backdrop-blur-md hover:bg-white transition-all shadow-sm">
-                                            <ChevronLeft size={24} className="text-slate-800" />
+                                    <div className="absolute inset-x-4 top-1/2 -translate-y-1/2 flex justify-between opacity-0 group-hover:opacity-100 transition-opacity">
+                                        <button onClick={prevImage} className="p-3 rounded-2xl bg-white/90 backdrop-blur-md hover:bg-white transition-all shadow-xl">
+                                            <ChevronLeft size={24} className="text-slate-900" />
                                         </button>
-                                        <button onClick={nextImage} className="absolute right-4 top-1/2 -translate-y-1/2 p-2 rounded-full bg-white/70 backdrop-blur-md hover:bg-white transition-all shadow-sm">
-                                            <ChevronRight size={24} className="text-slate-800" />
+                                        <button onClick={nextImage} className="p-3 rounded-2xl bg-white/90 backdrop-blur-md hover:bg-white transition-all shadow-xl">
+                                            <ChevronRight size={24} className="text-slate-900" />
                                         </button>
-                                    </>
+                                    </div>
                                 )}
                             </div>
 
-                            <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide">
+                            {/* Thumbnails */}
+                            <div className="flex gap-4 overflow-x-auto py-2 px-1 scrollbar-hide">
                                 {product.imageUrls?.map((url, index) => (
                                     <button
                                         key={index}
                                         onClick={() => setSelectedImage(index)}
-                                        className={`w-20 h-20 rounded-xl overflow-hidden border-2 flex-shrink-0 transition-all ${selectedImage === index ? "border-blue-600 scale-105 shadow-md" : "border-transparent opacity-60 hover:opacity-100"
+                                        className={`w-24 h-24 rounded-2xl overflow-hidden border-4 flex-shrink-0 transition-all ${selectedImage === index
+                                            ? "border-blue-600 shadow-lg scale-105"
+                                            : "border-transparent opacity-50 hover:opacity-100"
                                             }`}
                                     >
                                         <img src={url} alt="" className="w-full h-full object-cover" />
@@ -115,50 +128,64 @@ export function ProductDetailsPage() {
                             </div>
                         </div>
 
-                        {/* Text and actions column */}
-                        <div className="flex flex-col gap-8">
-                            {/* Title and category */}
-                            <div className="space-y-3">
-                                <span className="px-3 py-1 rounded-full bg-blue-100 text-blue-700 text-xs font-bold uppercase tracking-wider">
-                                    {product.category || "Geral"}
-                                </span>
-                                <h1 className="text-4xl font-extrabold text-slate-900 leading-tight">{product.name}</h1>
-                            </div>
+                        {/* Coluna de Informações */}
+                        <div className="flex flex-col">
+                            <div className="space-y-6">
+                                <div className="flex items-center gap-3">
+                                    <span className="px-4 py-1.5 rounded-full bg-blue-50 text-blue-600 text-[10px] font-black uppercase tracking-[0.15em] border border-blue-100">
+                                        {product.category || "Premium Collection"}
+                                    </span>
+                                    <div className="flex items-center gap-1.5 text-green-600 bg-green-50 px-3 py-1.5 rounded-full border border-green-100">
+                                        <ShieldCheck size={14} />
+                                        <span className="text-[10px] font-black uppercase tracking-widest">Original</span>
+                                    </div>
+                                </div>
 
-                            {/* Price */}
-                            <div className="bg-slate-50 p-6 rounded-2xl border border-slate-400">
-                                <div className="flex items-baseline gap-2">
-                                    <span className="text-4xl font-black text-blue-700">R$ {product.price.toFixed(2)}</span>
-                                    <span className="text-slate-500 text-sm font-medium">no PIX</span>
+                                <h1 className="text-4xl md:text-5xl font-black text-slate-900 leading-[1.1] tracking-tight">
+                                    {product.name}
+                                </h1>
+
+                                <div className="flex items-baseline gap-3 pt-2">
+                                    <span className="text-5xl font-black text-blue-600 tracking-tighter">
+                                        R$ {product.price.toFixed(2)}
+                                    </span>
+                                    <span className="text-slate-400 font-bold text-lg">no PIX</span>
                                 </div>
                             </div>
 
-                            {/* Description */}
-                            <div className="space-y-4 pt-4 border-t border-slate-400">
-                                <h3 className="text-sm font-bold text-slate-800 uppercase tracking-widest">Descrição do Produto</h3>
-                                <p className="text-slate-700 leading-relaxed text-lg">{product.description}</p>
+                            <div className="mt-10 space-y-6 pt-10 border-t border-slate-100">
+                                <div className="flex items-center gap-2 text-slate-900">
+                                    <Truck size={18} className="text-blue-600" />
+                                    <span className="text-sm font-bold uppercase tracking-widest">Descrição detalhada</span>
+                                </div>
+                                <p className="text-slate-600 leading-relaxed text-lg font-medium">
+                                    {product.description}
+                                </p>
                             </div>
 
-                            {/* Buying actions */}
-                            <div className="pt-8 border-t border-slate-400 space-y-6">
-                                <div className="flex flex-wrap items-center justify-between gap-4">
-                                    {/* Quantity selection */}
-                                    <div className="flex items-center gap-4 bg-slate-100 p-2 rounded-xl">
-                                        <button onClick={decrement} className="p-2 hover:bg-white rounded-lg transition shadow-sm">
-                                            <Minus size={18} />
+                            {/* Ações de Compra */}
+                            <div className="mt-auto pt-10 space-y-8">
+                                <div className="flex flex-wrap items-center justify-between gap-6">
+                                    {/* Seletor de Quantidade */}
+                                    <div className="flex items-center gap-6 bg-slate-50 p-2 rounded-[1.25rem] border border-slate-100 shadow-inner">
+                                        <button onClick={decrement} className="w-10 h-10 flex items-center justify-center bg-white rounded-xl shadow-sm hover:text-blue-600 transition-all active:scale-90">
+                                            <Minus size={18} strokeWidth={3} />
                                         </button>
-                                        <span className="font-bold text-xl min-w-[20px] text-center">{quantity}</span>
-                                        <button onClick={increment} className="p-2 hover:bg-white rounded-lg transition shadow-sm">
-                                            <Plus size={18} />
+                                        <span className="font-black text-2xl min-w-[30px] text-center text-slate-900">{quantity}</span>
+                                        <button onClick={increment} className="w-10 h-10 flex items-center justify-center bg-white rounded-xl shadow-sm hover:text-blue-600 transition-all active:scale-90">
+                                            <Plus size={18} strokeWidth={3} />
                                         </button>
                                     </div>
 
-                                    {/* Stock */}
-                                    <div className="flex items-center gap-2">
-                                        <div className={`w-2 h-2 rounded-full ${product.stock > 0 ? "bg-green-500" : "bg-red-500"}`} />
-                                        <p className={`text-sm font-bold ${product.stock > 0 ? "text-green-700" : "text-red-700"}`}>
-                                            {product.stock > 0 ? `${product.stock} disponíveis` : "Esgotado"}
-                                        </p>
+                                    {/* Status de Estoque */}
+                                    <div className="flex flex-col items-end">
+                                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Disponibilidade</span>
+                                        <div className="flex items-center gap-2">
+                                            <div className={`w-2 h-2 rounded-full animate-pulse ${product.stock > 0 ? "bg-green-500" : "bg-red-500"}`} />
+                                            <p className={`text-sm font-black ${product.stock > 0 ? "text-slate-900" : "text-red-600"}`}>
+                                                {product.stock > 0 ? `${product.stock} em estoque` : "Esgotado"}
+                                            </p>
+                                        </div>
                                     </div>
                                 </div>
 
@@ -166,17 +193,17 @@ export function ProductDetailsPage() {
                                     <button
                                         onClick={handleAddToCart}
                                         disabled={product.stock === 0}
-                                        className="flex items-center justify-center gap-2 bg-slate-900 text-white py-4 rounded-2xl font-bold hover:bg-slate-800 transition active:scale-95 disabled:opacity-50"
+                                        className="flex items-center justify-center gap-3 bg-slate-900 text-white py-5 rounded-2xl font-black text-sm uppercase tracking-widest hover:bg-slate-800 transition-all active:scale-95 disabled:opacity-30 shadow-xl shadow-slate-200"
                                     >
-                                        <ShoppingCart size={20} /> Adicionar ao Carrinho
+                                        <ShoppingCart size={20} /> Adicionar
                                     </button>
 
                                     <button
                                         onClick={handleCheckout}
                                         disabled={product.stock === 0}
-                                        className="flex items-center justify-center gap-2 bg-blue-600 text-white py-4 rounded-2xl font-bold hover:bg-blue-700 hover:shadow-lg hover:shadow-blue-200 transition active:scale-95 disabled:opacity-50"
+                                        className="flex items-center justify-center gap-3 bg-blue-600 text-white py-5 rounded-2xl font-black text-sm uppercase tracking-widest hover:bg-blue-700 transition-all active:scale-95 disabled:opacity-30 shadow-xl shadow-blue-500/20"
                                     >
-                                        <CreditCard size={20} /> Comprar agora
+                                        <CreditCard size={20} /> Comprar Agora
                                     </button>
                                 </div>
                             </div>

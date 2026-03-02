@@ -20,7 +20,10 @@ public interface OrderRepository extends JpaRepository<Order, UUID>, JpaSpecific
                         "LEFT JOIN FETCH o.items i " +
                         "LEFT JOIN FETCH i.product " +
                         "WHERE o.paymentId = :paymentId")
-        Optional<Order> findByIdWithItems(@Param("paymentId") UUID paymentId);
+        Optional<Order> findByPaymentIdWithItems(@Param("paymentId") String paymentId);
+
+        @Query("SELECT o FROM orders o LEFT JOIN FETCH o.items i LEFT JOIN FETCH i.product WHERE o.id = :id")
+        Optional<Order> findByIdWithItems(@Param("id") UUID id); // Real unique Order ID
 
         Optional<Order> findByPaymentId(String paymentId);
 }

@@ -36,7 +36,7 @@ export function useProducts() {
 
         productService.getAll({
             page: page,
-            pageSize: 10,
+            pageSize: 15,
             ...filters
         })
             .then(res => {
