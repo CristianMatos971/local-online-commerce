@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from "react"
-import type { Product } from "../types/Product"
+import type { Product } from "../types/product"
 import { productService } from "../services/productService"
 import toast from "react-hot-toast"
 

@@ -44,13 +44,13 @@ export default function CartPage() {
 
     if (cart.length === 0) {
         return (
-            <div className="min-h-screen bg-slate-200 flex flex-col">
+            <div className="min-h-screen bg-zinc-200 flex flex-col">
                 <Navbar />
                 <main className="flex-1 flex flex-col items-center justify-center p-4">
-                    <ShoppingBag size={80} className="text-slate-400 mb-4" />
-                    <h2 className="text-2xl font-bold text-slate-800 mb-2">Seu carrinho está vazio</h2>
-                    <p className="text-slate-500 mb-8">Parece que você ainda não adicionou nenhum produto.</p>
-                    <Link to="/" className="bg-blue-600 text-white px-8 py-3 rounded-xl font-bold hover:bg-blue-700 transition">
+                    <ShoppingBag size={80} className="text-zinc-400 mb-4" />
+                    <h2 className="text-2xl font-bold text-zinc-700 mb-2">Seu carrinho está vazio</h2>
+                    <p className="text-zinc-500 mb-8">Parece que você ainda não adicionou nenhum produto.</p>
+                    <Link to="/" className="bg-indigo-600 text-white px-8 py-3 rounded-xl font-bold hover:bg-indigo-700 transition">
                         Continuar Comprando
                     </Link>
                 </main>
@@ -60,37 +60,37 @@ export default function CartPage() {
     }
 
     return (
-        <div className="min-h-screen bg-slate-200 flex flex-col">
+        <div className="min-h-screen bg-zinc-200 flex flex-col">
             <Navbar />
             <main className="flex-1 max-w-7xl mx-auto px-4 py-12 w-full">
-                <h1 className="text-3xl font-black text-slate-900 mb-8">Meu Carrinho</h1>
+                <h1 className="text-3xl font-black text-zinc-800 mb-8">Meu Carrinho</h1>
 
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                     {/* Itens List */}
                     <div className="lg:col-span-2 space-y-4">
                         {cart.map((item) => (
-                            <div key={item.id} className="bg-white p-4 md:p-6 rounded-3xl shadow-sm flex flex-col md:flex-row items-center gap-6 border border-slate-100">
+                            <div key={item.id} className="bg-zinc-300/50 p-4 md:p-6 rounded-3xl shadow-sm flex flex-col md:flex-row items-center gap-6 border border-zinc-300">
                                 <img src={item.imageUrls && item.imageUrls.length > 0
                                     ? item.imageUrls[0]
                                     : "/assets/placeholder.png"} alt={item.name} className="w-24 h-24 rounded-2xl object-cover" />
 
                                 <div className="flex-1 text-center md:text-left">
-                                    <h3 className="font-bold text-slate-800 text-lg">{item.name}</h3>
-                                    <p className="text-blue-600 font-bold">R$ {item.price.toFixed(2)}</p>
+                                    <h3 className="font-bold text-zinc-700 text-lg">{item.name}</h3>
+                                    <p className="text-indigo-600 font-bold">R$ {item.price.toFixed(2)}</p>
                                 </div>
 
-                                <div className="flex items-center gap-4 bg-slate-50 p-2 rounded-xl">
-                                    <button onClick={() => updateQuantity(item.id, item.quantity - 1)} className="p-1 hover:bg-white rounded-lg transition shadow-sm">
+                                <div className="flex items-center gap-4 bg-zinc-300/60 p-2 rounded-xl">
+                                    <button onClick={() => updateQuantity(item.id, item.quantity - 1)} className="p-1 hover:bg-zinc-300/50 rounded-lg transition shadow-sm">
                                         <Minus size={18} />
                                     </button>
                                     <span className="font-bold text-lg w-6 text-center">{item.quantity}</span>
-                                    <button onClick={() => updateQuantity(item.id, item.quantity + 1)} className="p-1 hover:bg-white rounded-lg transition shadow-sm">
+                                    <button onClick={() => updateQuantity(item.id, item.quantity + 1)} className="p-1 hover:bg-zinc-300/50 rounded-lg transition shadow-sm">
                                         <Plus size={18} />
                                     </button>
                                 </div>
 
                                 <div className="text-right">
-                                    <p className="font-black text-slate-900 text-lg">R$ {(item.price * item.quantity).toFixed(2)}</p>
+                                    <p className="font-black text-zinc-800 text-lg">R$ {(item.price * item.quantity).toFixed(2)}</p>
                                     <button onClick={() => removeFromCart(item.id)} className="text-red-500 hover:text-red-700 p-2 transition">
                                         <Trash2 size={20} />
                                     </button>
@@ -101,29 +101,29 @@ export default function CartPage() {
 
                     {/* Order summary*/}
                     <div className="lg:col-span-1">
-                        <div className="bg-white p-8 rounded-3xl shadow-xl border border-slate-100 sticky top-24">
-                            <h2 className="text-xl font-black text-slate-900 mb-6 pb-4 border-b border-slate-100">Resumo do Pedido</h2>
+                        <div className="bg-zinc-300/50 p-8 rounded-3xl shadow-xl border border-zinc-300 sticky top-24">
+                            <h2 className="text-xl font-black text-zinc-800 mb-6 pb-4 border-b border-zinc-300">Resumo do Pedido</h2>
 
                             <div className="space-y-4 mb-8">
-                                <div className="flex justify-between text-slate-500 font-medium">
+                                <div className="flex justify-between text-zinc-500 font-medium">
                                     <span>Subtotal</span>
                                     <span>R$ {cartTotalPrice.toFixed(2)}</span>
                                 </div>
-                                <div className="flex justify-between text-slate-500 font-medium">
+                                <div className="flex justify-between text-zinc-500 font-medium">
                                     <span>Entrega</span>
-                                    <span className="text-green-600 font-bold">Grátis</span>
+                                    <span className="text-indigo-500 font-bold">Grátis</span>
                                 </div>
-                                <div className="flex justify-between text-2xl font-black text-slate-900 pt-4 border-t border-slate-100">
+                                <div className="flex justify-between text-2xl font-black text-zinc-800 pt-4 border-t border-zinc-300">
                                     <span>Total</span>
                                     <span>R$ {cartTotalPrice.toFixed(2)}</span>
                                 </div>
                             </div>
 
-                            <button onClick={() => handleCheckout()} className="w-full bg-blue-600 text-white py-4 rounded-2xl font-black text-lg hover:bg-blue-700 transition shadow-lg shadow-blue-100">
+                            <button onClick={() => handleCheckout()} className="w-full bg-indigo-600 text-white py-4 rounded-2xl font-black text-lg hover:bg-indigo-700 transition shadow-lg shadow-indigo-100">
                                 Finalizar Compra
                             </button>
 
-                            <Link to="/" className="flex items-center justify-center gap-2 text-slate-400 mt-6 hover:text-blue-600 transition font-bold text-sm">
+                            <Link to="/" className="flex items-center justify-center gap-2 text-zinc-400 mt-6 hover:text-indigo-600 transition font-bold text-sm">
                                 <ChevronLeft size={16} /> Continuar Comprando
                             </Link>
                         </div>

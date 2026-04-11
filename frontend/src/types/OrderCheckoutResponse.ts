@@ -1,4 +1,4 @@
-import type { Order } from "./Order";
+import type { Order } from "./order";
 
 export interface OrderCheckoutResponse {
     order: Order;

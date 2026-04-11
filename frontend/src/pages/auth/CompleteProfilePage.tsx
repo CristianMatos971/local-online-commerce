@@ -132,17 +132,17 @@ export function CompleteProfilePage() {
     }
 
     return (
-        <div className="flex flex-col min-h-screen bg-slate-200">
+        <div className="flex flex-col min-h-screen bg-zinc-200">
             <Navbar />
 
             <main className="flex-grow flex items-center justify-center px-4 py-12">
-                <div className="max-w-2xl w-full bg-white rounded-2xl shadow-2xl p-8 border border-slate-300">
+                <div className="max-w-2xl w-full bg-zinc-300/50 rounded-2xl shadow-2xl p-8 border border-zinc-300">
                     <div className="text-center mb-8">
-                        <div className="bg-blue-600/10 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 border border-blue-200">
-                            <MapPin className="text-blue-600" size={32} />
+                        <div className="bg-indigo-600/10 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 border border-indigo-200">
+                            <MapPin className="text-indigo-600" size={32} />
                         </div>
-                        <h2 className="text-2xl font-bold text-slate-900">Informações para a entrega</h2>
-                        <p className="text-slate-500 text-sm">
+                        <h2 className="text-2xl font-bold text-zinc-800">Informações para a entrega</h2>
+                        <p className="text-zinc-500 text-sm">
                             {isAuthenticated
                                 ? "Atualize seu endereço e dados essenciais para a entrega."
                                 : "Preencha os detalhes abaixo para finalizar seu pedido."}
@@ -152,16 +152,16 @@ export function CompleteProfilePage() {
                     <form onSubmit={handleSubmit} className="space-y-6">
                         {/* Email Field: Locked if logged in, editable if visitor */}
                         <div>
-                            <label className="block text-sm font-semibold text-slate-700 mb-2">Email para contato *</label>
+                            <label className="block text-sm font-semibold text-zinc-700 mb-2">Email para contato *</label>
                             <div className="relative">
-                                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+                                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" size={18} />
                                 <input
                                     name="email"
                                     required
                                     type="email"
                                     disabled={isAuthenticated}
                                     placeholder="meuemail@email.com"
-                                    className={`input-field pl-10 ${isAuthenticated ? 'bg-slate-100 cursor-not-allowed opacity-70' : ''}`}
+                                    className={`input-field pl-10 ${isAuthenticated ? 'bg-zinc-300/50 cursor-not-allowed opacity-70' : ''}`}
                                     value={formData.email}
                                     onChange={handleChange}
                                 />
@@ -170,9 +170,9 @@ export function CompleteProfilePage() {
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
-                                <label className="block text-sm font-semibold text-slate-700 mb-2">Nome Completo *</label>
+                                <label className="block text-sm font-semibold text-zinc-700 mb-2">Nome Completo *</label>
                                 <div className="relative">
-                                    <UserIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+                                    <UserIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" size={18} />
                                     <input
                                         name="fullName"
                                         required
@@ -185,9 +185,9 @@ export function CompleteProfilePage() {
                                     />                                </div>
                             </div>
                             <div>
-                                <label className="block text-sm font-semibold text-slate-700 mb-2">CPF (Apenas números) *</label>
+                                <label className="block text-sm font-semibold text-zinc-700 mb-2">CPF (Apenas números) *</label>
                                 <div className="relative">
-                                    <UserIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+                                    <UserIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" size={18} />
                                     <input
                                         name="cpf"
                                         required
@@ -201,9 +201,9 @@ export function CompleteProfilePage() {
                                 </div>
                             </div>
                             <div>
-                                <label className="block text-sm font-semibold text-slate-700 mb-2">Telefone *</label>
+                                <label className="block text-sm font-semibold text-zinc-700 mb-2">Telefone *</label>
                                 <div className="relative">
-                                    <Phone className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+                                    <Phone className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" size={18} />
                                     <input
                                         name="phone"
                                         required
@@ -220,7 +220,7 @@ export function CompleteProfilePage() {
 
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                             <div>
-                                <label className="block text-sm font-semibold text-slate-700 mb-2">Cep (Somente números) *</label>
+                                <label className="block text-sm font-semibold text-zinc-700 mb-2">Cep (Somente números) *</label>
                                 <input
                                     name="cep"
                                     required
@@ -232,9 +232,9 @@ export function CompleteProfilePage() {
                                     onChange={handleChange}
                                 />                            </div>
                             <div className="md:col-span-2">
-                                <label className="block text-sm font-semibold text-slate-700 mb-2">Endereço *</label>
+                                <label className="block text-sm font-semibold text-zinc-700 mb-2">Endereço *</label>
                                 <div className="relative">
-                                    <Home className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+                                    <Home className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" size={18} />
                                     <input name="address" required placeholder="Rua do João, Avenida Maria..." className="input-field pl-10" value={formData.address} onChange={handleChange} />
                                 </div>
                             </div>
@@ -242,26 +242,26 @@ export function CompleteProfilePage() {
 
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                             <div>
-                                <label className="block text-sm font-semibold text-slate-700 mb-2">Número *</label>
+                                <label className="block text-sm font-semibold text-zinc-700 mb-2">Número *</label>
                                 <input name="number" required placeholder="123" className="input-field" value={formData.number} onChange={handleChange} />
                             </div>
                             <div className="md:col-span-2">
-                                <label className="block text-sm font-semibold text-slate-700 mb-2">Bairro</label>
+                                <label className="block text-sm font-semibold text-zinc-700 mb-2">Bairro</label>
                                 <input name="neighborhood" placeholder="Jardim Santo Antônio" className="input-field" value={formData.neighborhood} onChange={handleChange} />
                             </div>
                             <div>
-                                <label className="block text-sm font-semibold text-slate-700 mb-2">Estado *</label>
+                                <label className="block text-sm font-semibold text-zinc-700 mb-2">Estado *</label>
                                 <input name="state" required maxLength={2} placeholder="SP" className="input-field uppercase" value={formData.state} onChange={handleChange} />
                             </div>
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
-                                <label className="block text-sm font-semibold text-slate-700 mb-2">Cidade *</label>
+                                <label className="block text-sm font-semibold text-zinc-700 mb-2">Cidade *</label>
                                 <input name="city" required placeholder="Deodápolis" className="input-field" value={formData.city} onChange={handleChange} />
                             </div>
                             <div>
-                                <label className="block text-sm font-semibold text-slate-700 mb-2">Complemento</label>
+                                <label className="block text-sm font-semibold text-zinc-700 mb-2">Complemento</label>
                                 <input name="complement" placeholder="Casa, Ao lado da mercearia..." className="input-field" value={formData.complement} onChange={handleChange} />
                             </div>
                         </div>
@@ -269,7 +269,7 @@ export function CompleteProfilePage() {
                         <button
                             type="submit"
                             disabled={isLoading}
-                            className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl shadow-lg transition duration-200 disabled:opacity-50 flex justify-center items-center gap-2"
+                            className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 rounded-xl shadow-lg transition duration-200 disabled:opacity-50 flex justify-center items-center gap-2"
                         >
                             {isLoading ? "Processing..." : redirectPath.includes('checkout') ? "Proceed to Payment" : "Save Profile"}
                             {!isLoading && <ArrowRight size={20} />}
@@ -282,16 +282,16 @@ export function CompleteProfilePage() {
                 .input-field {
                     width: 100%;
                     padding: 0.5rem 0.75rem;
-                    background-color: #f8fafc;
-                    border: 1px solid #e2e8f0;
+                    background-color: rgba(212, 212, 216, 0.6);
+                    border: 1px solid #a1a1aa;
                     border-radius: 0.5rem;
                     outline: none;
                     transition: all 0.2s;
-                    color: #0f172a;
+                    color: #3f3f46;
                 }
                 .input-field:focus {
-                    border-color: #2563eb;
-                    background-color: #ffffff;
+                    border-color: #a1a1aa;
+                    background-color: #f4f4f5;
                 }
                 /* Ensures icons don't overlap text when pl-10 is used */
                 .relative .input-field.pl-10 {

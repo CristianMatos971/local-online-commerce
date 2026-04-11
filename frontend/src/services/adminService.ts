@@ -1,6 +1,6 @@
 import { apiRequest } from "./api";
-import type { Product } from "../types/Product";
-import type { Order } from "../types/Order"; // Assuming Order is actually your OrderResponseDTO
+import type { Product } from "../types/product";
+import type { Order } from "../types/order"; // Assuming Order is actually your OrderResponseDTO
 import type { PaginatedResponse } from "../types/PaginatedResponse";
 import type { OrderCheckoutResponse } from "../types/OrderCheckoutResponse";
 

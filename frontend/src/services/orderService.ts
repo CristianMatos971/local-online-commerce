@@ -1,5 +1,5 @@
 import { apiRequest } from "./api";
-import type { Order } from "../types/Order";
+import type { Order } from "../types/order";
 import type { OrderCheckoutResponse } from "../types/OrderCheckoutResponse";
 
 export const OrderService = {

@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { adminService } from "../services/adminService";
-import type { Product } from "../types/Product";
+import type { Product } from "../types/product";
 import toast from "react-hot-toast";
 import { productService } from "../services/productService";
 

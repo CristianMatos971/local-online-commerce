@@ -1,5 +1,5 @@
 import { apiRequest } from "./api";
-import type { Product } from "../types/Product";
+import type { Product } from "../types/product";
 import type { PaginatedResponse } from "../types/PaginatedResponse";
 
 export const productService = {

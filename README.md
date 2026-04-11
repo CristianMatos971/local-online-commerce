@@ -6,7 +6,7 @@ The goal of this project is to validate demand for selling general products loca
 
 ## Tech Stack
 - Frontend: React + Vite + TypeScript + Tailwind CSS
-- Backend: (to be defined)
+- Backend: Java SpringBoot
 - Architecture: Monorepo (frontend / backend)
 
 ## Project Status

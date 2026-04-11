@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { productService } from "../services/productService";
-import type { Product } from "../types/Product";
+import type { Product } from "../types/product";
 
 export function useProductDetails() {
     const { id } = useParams<{ id: string }>(); // gets the id from the URL
