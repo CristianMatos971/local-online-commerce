@@ -124,8 +124,9 @@ export function CompleteProfilePage() {
 
             toast.success("Informações salvas com sucesso!");
             navigate(redirectPath);
-        } catch (error: any) {
-            toast.error(error.message || "Erro salvando informações.");
+        } catch (error: unknown) {
+            const message = error instanceof Error ? error.message : "Erro salvando informações.";
+            toast.error(message);
         } finally {
             setIsLoading(false);
         }

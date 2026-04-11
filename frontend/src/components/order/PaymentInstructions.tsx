@@ -2,8 +2,16 @@ import { QrCode, Copy, Info, CheckCircle, Truck, Clock } from "lucide-react";
 import toast from "react-hot-toast";
 import { formatPaymentMethod } from "./OrderUtils";
 import type { PixPayment } from "../../types/OrderCheckoutResponse";
+import type { PaymentMethod, OrderStatus } from "../../types/order";
 
-export function PaymentInstructions({ total, method, status, pixData }: { total: number, method: string, status: string, pixData?: PixPayment | null }) {
+type PaymentInstructionsProps = {
+    total: number;
+    method: PaymentMethod;
+    status: OrderStatus;
+    pixData?: PixPayment | null;
+};
+
+export function PaymentInstructions({ total, method, status, pixData }: PaymentInstructionsProps) {
     const pixKey = pixData?.qrCode || "Falha ao gerar código PIX";
 
     const copyPixKey = () => {

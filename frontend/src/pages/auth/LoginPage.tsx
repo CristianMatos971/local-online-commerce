@@ -19,7 +19,7 @@ export function LoginPage() {
         setIsLoading(true);
         try {
             await login(email, password);
-        } catch (error: any) {
+        } catch {
             toast.error("Credenciais inválidas");
         } finally {
             setIsLoading(false);

@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from "react"
+import { useEffect, useState } from "react"
 import type { Product } from "../types/product"
 import { productService } from "../services/productService"
 import toast from "react-hot-toast"
@@ -14,7 +14,6 @@ export function useProducts() {
     const [products, setProducts] = useState<Product[]>([])
     const [page, setPage] = useState(1)
     const [totalPages, setTotalPages] = useState(0)
-    const [search, setSearch] = useState("")
     const [isLoading, setIsLoading] = useState(true)
     const [refreshSignal, setRefreshSignal] = useState(0);
 
@@ -30,14 +29,16 @@ export function useProducts() {
         setPage(1);
     }
 
+    const refresh = () => setRefreshSignal(prev => prev + 1);
+
     useEffect(() => {
         let isMounted = true;
         setIsLoading(true);
 
         productService.getAll({
-            page: page,
+            page,
             pageSize: 15,
-            ...filters
+            ...filters,
         })
             .then(res => {
                 if (isMounted) {
@@ -45,7 +46,7 @@ export function useProducts() {
                     setTotalPages(res.totalPages || 0);
                 }
             })
-            .catch(err => {
+            .catch(() => {
                 if (isMounted) toast.error("Erro ao carregar produtos");
             })
             .finally(() => {
@@ -53,30 +54,7 @@ export function useProducts() {
             });
 
         return () => { isMounted = false };
-    }, [page, filters]);
-
-    const refresh = () => setRefreshSignal(prev => prev + 1);
-    useEffect(() => {
-        let isMounted = true;
-        setIsLoading(true);
-
-        productService.getAll({ page, pageSize: 10, search })
-            .then(res => {
-                if (isMounted) {
-                    setProducts(res.content || []);
-                    setTotalPages(res.totalPages || 0);
-                }
-            })
-            .catch(err => {
-                if (isMounted) toast.error("Erro ao carregar produtos");
-                console.error(err);
-            })
-            .finally(() => {
-                if (isMounted) setIsLoading(false);
-            });
-
-        return () => { isMounted = false };
-    }, [page, search, refreshSignal]);
+    }, [page, filters, refreshSignal]);
 
     return {
         products,

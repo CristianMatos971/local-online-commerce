@@ -52,8 +52,9 @@ export function useAdminProducts() {
             } else {
                 fetchProducts();
             }
-        } catch (error: any) {
-            toast.error(error.message || "Erro ao deletar produto.");
+        } catch (error: unknown) {
+            const message = error instanceof Error ? error.message : "Erro ao deletar produto.";
+            toast.error(message);
         }
     };
 

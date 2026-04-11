@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { adminService } from "../services/adminService";
-import type { Order } from "../types/order";
+import type { Order, OrderStatus } from "../types/order";
 import toast from "react-hot-toast";
 
 export function useAdminOrders() {
@@ -33,10 +33,10 @@ export function useAdminOrders() {
         setIsLoading(true);
         try {
             const response = await adminService.getAllOrders(
-                page - 1,
+                page,
                 10,
                 debouncedFilters.customer,
-                debouncedFilters.status,
+                debouncedFilters.status as OrderStatus | undefined,
                 debouncedFilters.startDate,
                 debouncedFilters.endDate
             );
@@ -55,14 +55,15 @@ export function useAdminOrders() {
         fetchOrders();
     }, [fetchOrders]);
 
-    const updateStatus = async (orderId: string, newStatus: string) => {
+    const updateStatus = async (orderId: string, newStatus: OrderStatus) => {
         try {
             await adminService.updateOrderStatus(orderId, newStatus);
             toast.success("Status atualizado!");
             fetchOrders();
-        } catch (error: any) {
+        } catch (error: unknown) {
             // Our api.ts handles 401/403, here we catch business logic errors
-            toast.error(error.message || "Falha ao atualizar status.");
+            const message = error instanceof Error ? error.message : "Falha ao atualizar status.";
+            toast.error(message);
         }
     };
 
@@ -79,8 +80,9 @@ export function useAdminOrders() {
             } else {
                 fetchOrders();
             }
-        } catch (error: any) {
-            toast.error(error.message || "Erro ao cancelar pedido.");
+        } catch (error: unknown) {
+            const message = error instanceof Error ? error.message : "Erro ao cancelar pedido.";
+            toast.error(message);
         }
     };
 

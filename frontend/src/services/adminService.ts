@@ -1,6 +1,7 @@
 import { apiRequest } from "./api";
 import type { Product } from "../types/product";
 import type { Order } from "../types/order"; // Assuming Order is actually your OrderResponseDTO
+import type { OrderStatus } from "../types/order";
 import type { PaginatedResponse } from "../types/PaginatedResponse";
 import type { OrderCheckoutResponse } from "../types/OrderCheckoutResponse";
 
@@ -50,10 +51,10 @@ export const adminService = {
      * Fetch all customer orders (paginated)
      */
     getAllOrders: (
-        page: number = 0,
+        page: number = 1,
         size: number = 10,
         customer?: string,
-        status?: string,
+        status?: OrderStatus,
         start?: string,
         end?: string
     ) => {
@@ -72,7 +73,7 @@ export const adminService = {
      * Update order lifecycle status (PENDING, PAID, SHIPPED, etc.)
      * Payload is sent as raw string to match @RequestBody OrderStatus on Backend
      */
-    updateOrderStatus: (id: string, status: string) => {
+    updateOrderStatus: (id: string, status: OrderStatus) => {
         return apiRequest<Order>(`/api/admin/orders/${id}/status`, {
             method: "PATCH",
             body: JSON.stringify(status), // Backend expects the Enum string directly

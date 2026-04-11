@@ -6,17 +6,15 @@ export async function apiRequest<T>(
 ): Promise<T> {
     const token = localStorage.getItem('@LocalCommerce:token');
 
-    const headers: HeadersInit = {
-        ...options?.headers,
-    };
+    const headers = new Headers(options?.headers);
 
     if (!(options?.body instanceof FormData)) {
-        (headers as any)["Content-Type"] = "application/json";
+        headers.set("Content-Type", "application/json");
     }
 
 
     if (token) {
-        (headers as any)["Authorization"] = `Bearer ${token}`;
+        headers.set("Authorization", `Bearer ${token}`);
     }
     try {
         const response = await fetch(`${BASE_URL}${endpoint}`, { ...options, headers });
@@ -49,8 +47,8 @@ export async function apiRequest<T>(
         const text = await response.text();
         return text ? JSON.parse(text) : null as T;
 
-    } catch (error: any) {
-        if (error.message === 'Failed to fetch') {
+    } catch (error: unknown) {
+        if (error instanceof Error && error.message === 'Failed to fetch') {
             throw new Error("Não foi possível conectar ao servidor. Verifique sua internet.");
         }
         throw error;

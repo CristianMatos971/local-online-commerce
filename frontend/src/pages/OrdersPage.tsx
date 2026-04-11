@@ -17,6 +17,9 @@ import type { PixPayment } from "../types/OrderCheckoutResponse";
 interface LocationState {
     pixData?: PixPayment;
 }
+
+type GuestOrderEntry = string | { id: string };
+
 export default function OrdersPage() {
     const { orderId } = useParams<{ orderId: string }>();
     const location = useLocation();
@@ -39,7 +42,7 @@ export default function OrdersPage() {
 
         setLoading(true);
         try {
-            const response = await OrderService.getOrderById(cleanId) as unknown as OrderCheckoutResponse;
+            const response: OrderCheckoutResponse = await OrderService.getOrderById(cleanId);
             setCurrentOrder(response.order);
             setPixData(response.pixData);
             setSearchId("");
@@ -54,7 +57,7 @@ export default function OrdersPage() {
         const rawData = localStorage.getItem('@LocalCommerce:guestOrders');
         if (!rawData) return;
 
-        const savedItems: any[] = JSON.parse(rawData);
+        const savedItems: GuestOrderEntry[] = JSON.parse(rawData);
         if (savedItems.length === 0) return;
 
         setLoading(true);
@@ -63,7 +66,7 @@ export default function OrdersPage() {
 
         for (const item of savedItems) {
             try {
-                const id = typeof item === 'object' ? item.id : item;
+                const id = typeof item === 'string' ? item : item.id;
 
                 if (!id || typeof id !== 'string' || id.includes('[object')) continue;
 

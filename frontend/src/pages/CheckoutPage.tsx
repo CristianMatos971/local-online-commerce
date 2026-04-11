@@ -7,8 +7,10 @@ import { Navbar } from "../components/layout/Navbar";
 import { Footer } from "../components/layout/Footer";
 import { User, Package, Edit3, CreditCard, Banknote, QrCode, ArrowRight, Minus, Plus, Trash2 } from "lucide-react";
 import toast from "react-hot-toast";
+import type { PaymentMethod } from "../types/order";
+import type { OrderCreatePayload } from "../types/orderRequest";
+import type { AuthUser } from "../types/auth";
 
-type PaymentMethod = "PIX" | "CASH" | "CARD_ON_DELIVERY";
 const MIN_ORDER_VALUE = 15.00;
 
 export default function CheckoutPage() {
@@ -20,7 +22,7 @@ export default function CheckoutPage() {
     const [isFinished, setIsFinished] = useState(false);
 
     // Get delivery data from either AuthContext or LocalStorage (Guest)
-    const deliveryData = user || JSON.parse(localStorage.getItem('@LocalCommerce:user') || '{}');
+    const deliveryData = user || (JSON.parse(localStorage.getItem('@LocalCommerce:user') || '{}') as Partial<AuthUser>);
 
     // Security check for delivery information
     useEffect(() => {
@@ -50,17 +52,17 @@ export default function CheckoutPage() {
         setIsProcessing(true);
         try {
             // Mapping frontend data to the Backend DTO format
-            const orderPayload = {
-                clientName: deliveryData.fullName,
-                clientEmail: deliveryData.email,
-                clientPhone: deliveryData.phone,
-                clientCpf: deliveryData.cpf,
-                address: deliveryData.address,
-                number: deliveryData.number,
+            const orderPayload: OrderCreatePayload = {
+                clientName: deliveryData.fullName || "",
+                clientEmail: deliveryData.email || "",
+                clientPhone: deliveryData.phone || "",
+                clientCpf: deliveryData.cpf || "",
+                address: deliveryData.address || "",
+                number: deliveryData.number || "",
                 neighborhood: deliveryData.neighborhood,
-                city: deliveryData.city,
-                state: deliveryData.state,
-                cep: deliveryData.cep,
+                city: deliveryData.city || "",
+                state: deliveryData.state || "",
+                cep: deliveryData.cep || "",
                 complement: deliveryData.complement,
                 paymentMethod: paymentMethod,
                 items: cart.map(item => ({
@@ -88,9 +90,10 @@ export default function CheckoutPage() {
 
             // Redirect to the Tracking/Success page with the new Order ID
             navigate(`/orders/${order.id}`, { state: { pixData } });
-        } catch (error: any) {
+        } catch (error: unknown) {
             console.error("Erro ao processar pedido:", error);
-            toast.error(error.message || "Falha ao processar o pedido. Verifique o estoque.");
+            const message = error instanceof Error ? error.message : "Falha ao processar o pedido. Verifique o estoque.";
+            toast.error(message);
         } finally {
             setIsProcessing(false);
         }

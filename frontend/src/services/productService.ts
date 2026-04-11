@@ -12,7 +12,7 @@ export const productService = {
         minPrice?: string;
         maxPrice?: string;
     }) => {
-        const queryParams: any = {
+        const queryParams: Record<string, string> = {
             // Sync React (1-indexed) with Spring (0-indexed)
             page: (params.page - 1).toString(),
             size: params.pageSize.toString(),

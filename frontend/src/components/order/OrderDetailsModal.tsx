@@ -2,14 +2,14 @@ import { useState, useEffect } from "react";
 import { X, Package, MapPin, Phone, Mail, User, CreditCard, RefreshCw, CheckCircle, Truck } from "lucide-react";
 import { adminService } from "../../services/adminService";
 import { formatOrderStatus } from "./OrderUtils";
-import type { Order } from "../../types/order";
+import type { Order, OrderStatus } from "../../types/order";
 import toast from "react-hot-toast";
 
 interface Props {
     isOpen: boolean;
     onClose: () => void;
     orderId: string | null;
-    onUpdateStatus: (id: string, status: string) => Promise<void>;
+    onUpdateStatus: (id: string, status: OrderStatus) => Promise<void>;
 }
 
 export function OrderDetailsModal({ isOpen, onClose, orderId, onUpdateStatus }: Props) {
@@ -39,7 +39,7 @@ export function OrderDetailsModal({ isOpen, onClose, orderId, onUpdateStatus }: 
         }
     };
 
-    const handleStatusChange = async (newStatus: string) => {
+    const handleStatusChange = async (newStatus: OrderStatus) => {
         if (!order) return;
         setIsUpdating(true);
         try {

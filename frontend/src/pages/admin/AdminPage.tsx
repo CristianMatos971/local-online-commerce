@@ -89,8 +89,8 @@ export function AdminPage() {
             />
 
             {/* Sidebar */}
-            <aside className="hidden md:flex w-80 bg-zinc-700 text-white flex-col sticky top-0 h-screen shadow-2xl">
-                <div className="p-10 border-b border-zinc-400">
+            <aside className="hidden md:flex w-80 bg-slate-900 text-white flex-col sticky top-0 h-screen shadow-2xl">
+                <div className="p-10 border-b border-slate-800">
                     <div className="flex items-center gap-3 mb-2">
                         <div className="bg-indigo-600 p-2 rounded-xl">
                             <LayoutDashboard size={24} />

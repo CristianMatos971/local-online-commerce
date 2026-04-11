@@ -1,6 +1,7 @@
 import { apiRequest } from "./api";
 import type { Order } from "../types/order";
 import type { OrderCheckoutResponse } from "../types/OrderCheckoutResponse";
+import type { OrderCreatePayload } from "../types/orderRequest";
 
 export const OrderService = {
     /**
@@ -25,7 +26,7 @@ export const OrderService = {
     /**
      * Create a new order (Guest or Auth)
      */
-    createOrder: async (payload: any): Promise<OrderCheckoutResponse> => {
+    createOrder: async (payload: OrderCreatePayload): Promise<OrderCheckoutResponse> => {
         const response = await apiRequest<OrderCheckoutResponse>('/api/orders', {
             method: 'POST',
             body: JSON.stringify(payload)

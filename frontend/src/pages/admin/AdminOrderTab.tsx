@@ -1,8 +1,8 @@
-import type { Order } from "../../types/order";
+import type { Order, OrderStatus } from "../../types/order";
 import Pagination from "../../components/ui/Pagination";
 import { Eye, ChevronDown } from "lucide-react";
 
-const ORDER_STATUS_OPTIONS = [
+const ORDER_STATUS_OPTIONS: Array<{ value: OrderStatus; label: string }> = [
     { value: 'PENDING', label: 'Pendente' },
     { value: 'PAID', label: 'Pago - Aguardando entrega' },
     { value: 'SHIPPED', label: 'Enviado' },
@@ -16,7 +16,7 @@ interface Props {
     totalPages: number;
     onPageChange: (p: number) => void;
     onEdit: (order: Order) => void;
-    onUpdateStatus: (id: string, status: string) => void;
+    onUpdateStatus: (id: string, status: OrderStatus) => void | Promise<void>;
     isLoading: boolean;
 }
 
@@ -84,7 +84,7 @@ export function AdminOrderTab({
                                             <div className="relative inline-block w-48">
                                                 <select
                                                     value={order.status}
-                                                    onChange={(e) => onUpdateStatus(order.id, e.target.value)}
+                                                    onChange={(e) => onUpdateStatus(order.id, e.target.value as OrderStatus)}
                                                     className={`w-full appearance-none pl-4 pr-10 py-3 rounded-2xl font-black text-xs uppercase tracking-wider border-2 transition-all cursor-pointer focus:bg-zinc-100 focus:ring-4 focus:ring-indigo-500/10 ${order.status === 'PAID' ? 'bg-indigo-50 border-indigo-200 text-indigo-700' :
                                                         order.status === 'DELIVERED' ? 'bg-zinc-300/60 border-indigo-400 text-indigo-600' :
                                                             order.status === 'CANCELLED' ? 'bg-red-50 border-red-200 text-red-700' : order.status === 'SHIPPED' ? 'bg-yellow-50 border-yellow-200 text-yellow-700' :

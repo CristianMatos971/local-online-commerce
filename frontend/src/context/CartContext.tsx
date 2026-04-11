@@ -2,11 +2,8 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { Product } from '../types/product';
+import type { CartItem } from '../types/cart';
 import toast from 'react-hot-toast';
-
-interface CartItem extends Product {
-    quantity: number;
-}
 
 interface CartContextData {
     cart: CartItem[];
