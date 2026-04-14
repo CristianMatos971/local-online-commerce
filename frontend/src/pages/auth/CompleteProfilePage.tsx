@@ -225,6 +225,8 @@ export function CompleteProfilePage() {
                                 <input
                                     name="cep"
                                     required
+                                    type="text"
+                                    maxLength={8}
                                     pattern="\d{8}"
                                     title="O CEP deve conter 8 dígitos"
                                     placeholder="79792092"
@@ -272,7 +274,7 @@ export function CompleteProfilePage() {
                             disabled={isLoading}
                             className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 rounded-xl shadow-lg transition duration-200 disabled:opacity-50 flex justify-center items-center gap-2"
                         >
-                            {isLoading ? "Processing..." : redirectPath.includes('checkout') ? "Proceed to Payment" : "Save Profile"}
+                            {isLoading ? "Processing..." : redirectPath.includes('checkout') ? "Seguir para o Pagamento" : "Salvar perfil"}
                             {!isLoading && <ArrowRight size={20} />}
                         </button>
                     </form>
