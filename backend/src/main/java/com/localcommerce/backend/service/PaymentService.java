@@ -25,11 +25,18 @@ import jakarta.transaction.Transactional;
 @Service
 public class PaymentService {
 
-    @Autowired
     private OrderRepository orderRepository;
-
-    @Autowired
     private ProductRepository productRepository;
+
+    private final String notificationUrl;
+
+    public PaymentService(OrderRepository orderRepository, 
+                          ProductRepository productRepository,
+                          @Value("${mercado-pago.notification-url}") String notificationUrl) {
+        this.orderRepository = orderRepository;
+        this.productRepository = productRepository;
+        this.notificationUrl = notificationUrl;
+    }
 
     public PixPaymentDTO createPixPayment(Order order) {
         try {
@@ -39,6 +46,7 @@ public class PaymentService {
                     .transactionAmount(order.getTotal())
                     .description("Pedido #" + order.getId() + " - LocalCommerce")
                     .paymentMethodId("pix")
+                    .externalReference(order.getId().toString())
                     .payer(
                             PaymentPayerRequest.builder()
                                     .email(order.getClientEmail())
@@ -50,10 +58,7 @@ public class PaymentService {
                                                     .build())
                                     .build())
                     .installments(1)
-                    // Notifications to your backend when the payment status changes
-                    // now we will use ngrok to expose our local server, but in production you
-                    // should use your actual domain
-                    .notificationUrl("https://unentreating-desirae-uninfusing.ngrok-free.dev/auth/payments/webhook")
+                    .notificationUrl(notificationUrl)
                     .build();
 
             Payment payment = client.create(paymentCreateRequest);
@@ -75,9 +80,13 @@ public class PaymentService {
             PaymentClient client = new PaymentClient();
             Payment payment = client.get(Long.valueOf(paymentId));
 
-            Order order = orderRepository.findByPaymentIdWithItems(paymentId)
-                    .orElseThrow(() -> new RuntimeException("Ordem não encontrada: " + paymentId));
-
+            Order order = orderRepository.findByPaymentId(paymentId)
+                    .orElseGet(() -> {
+                        String orderId = payment.getExternalReference();
+                        return orderRepository.findById(UUID.fromString(orderId))
+                                .orElseThrow(() -> new RuntimeException("Pedido não encontrado para o ID: " + orderId));
+                    });
+                    
             String status = payment.getStatus();
 
             if ("approved".equals(status)) {

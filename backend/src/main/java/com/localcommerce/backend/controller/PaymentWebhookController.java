@@ -13,22 +13,28 @@ import com.localcommerce.backend.service.PaymentService;
 @RequestMapping("/auth/payments")
 public class PaymentWebhookController {
 
-    @Autowired
-    private PaymentService paymentService;
+    private final PaymentService paymentService;
+
+    public PaymentWebhookController(PaymentService paymentService) {
+        this.paymentService = paymentService;
+    }
 
     @PostMapping("/webhook")
     public ResponseEntity<Void> handleWebhook(
             @RequestParam(value = "data.id", required = false) String dataId,
+            @RequestParam(value = "id", required = false) String alternateId, // Caso venha apenas como id
             @RequestParam(value = "type", required = false) String type) {
 
-        // Mercado Pago sends various types of notifications, but we're interested in
-        // "payment" events
-        if ("payment".equals(type) && dataId != null) {
-            paymentService.processWebhook(dataId);
+        String finalId = (dataId != null) ? dataId : alternateId;
+
+        if ("payment".equals(type) && finalId != null) {
+            try {
+                paymentService.processWebhook(finalId);
+            } catch (Exception e) {
+                System.err.println("Erro ao processar webhook para o pagamento " + finalId + ": " + e.getMessage());
+            }
         }
 
-        // Important: Always return 200 OK to acknowledge receipt of the webhook, even
-        // if we don't process it (to avoid retries from Mercado Pago)
         return ResponseEntity.ok().build();
     }
 }
