@@ -2,7 +2,6 @@ package com.localcommerce.backend.service;
 
 import java.util.UUID;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.localcommerce.backend.domain.order.Order;
@@ -19,7 +18,7 @@ import com.mercadopago.client.payment.PaymentPayerRequest;
 import com.mercadopago.exceptions.MPApiException;
 import com.mercadopago.exceptions.MPException;
 import com.mercadopago.resources.payment.Payment;
-
+import org.springframework.beans.factory.annotation.Value;
 import jakarta.transaction.Transactional;
 
 @Service
