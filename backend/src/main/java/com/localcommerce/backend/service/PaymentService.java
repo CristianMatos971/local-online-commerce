@@ -31,8 +31,8 @@ public class PaymentService {
 
     public PaymentService(OrderRepository orderRepository, 
                           ProductRepository productRepository,
-                          @Value("${mercado-pago.notification-url}") String notificationUrl,
-                          @Value("${mercado-pago.webhook-secret}") String webhookSecret) {
+                          @Value("${mercado_pago_notification_url}") String notificationUrl,
+                          @Value("${mercado_pago_webhook_secret}") String webhookSecret) {
         this.orderRepository = orderRepository;
         this.productRepository = productRepository;
         this.notificationUrl = notificationUrl;
