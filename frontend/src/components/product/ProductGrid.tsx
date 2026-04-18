@@ -17,9 +17,11 @@ export function ProductGrid({ products }: Props) {
                 lg:grid-cols-5
             "
         >
-            {products.map(product => (
-                <ProductCard key={product.id} product={product} />
-            ))}
+            {products
+                .filter((product) => product && (product.id || product.id) && product.name)
+                .map((product) => (
+                    <ProductCard key={product.id ?? product.id} product={product} />
+                ))}
         </div>
     )
 }

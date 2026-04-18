@@ -6,10 +6,17 @@ import { Footer } from "../components/layout/Footer"
 import { Navbar } from "../components/layout/Navbar"
 import { ProductSkeleton } from "../components/product/ProductSkeleton"
 import { Toaster } from "react-hot-toast"
+import { useMemo } from "react"
 
 export function HomePage() {
   const { products, page, totalPages, isLoading, setPage, filters, updateFilters } = useProducts();
+
   const hasActiveFilters = filters.search || filters.category || filters.minPrice || filters.maxPrice;
+
+  const safeProducts = useMemo(() => {
+    if (!Array.isArray(products)) return [];
+    return products.filter((p) => p && (p.id ?? p.id) && p.name);
+  }, [products]);
 
   return (
     <div className="min-h-screen bg-zinc-200 flex flex-col font-sans">
@@ -45,9 +52,9 @@ export function HomePage() {
             <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-5">
               {[...Array(10)].map((_, i) => <ProductSkeleton key={i} />)}
             </div>
-          ) : products?.length > 0 ? (
+          ) : safeProducts.length > 0 ? (
             <div className="space-y-10">
-              <ProductGrid products={products} />
+              <ProductGrid products={safeProducts} />
               <div className="flex justify-center pb-10">
                 <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
               </div>

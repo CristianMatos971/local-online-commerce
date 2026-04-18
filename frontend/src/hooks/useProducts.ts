@@ -1,69 +1,83 @@
-import { useEffect, useState } from "react"
-import type { Product } from "../types/product"
-import { productService } from "../services/productService"
-import toast from "react-hot-toast"
+import { useCallback, useEffect, useRef, useState } from "react";
+import { apiRequest } from "../services/api";
+import type { Product } from "../types/product";
 
-export interface ProductFilters {
-    search: string;
-    category: string;
-    minPrice: string;
-    maxPrice: string;
-}
+type Filters = {
+  search: string;
+  category: string;
+  minPrice: string;
+  maxPrice: string;
+};
+
+type ProductsApiResponse =
+  | Product[]
+  | { products?: Product[]; totalPages?: number; page?: number };
 
 export function useProducts() {
-    const [products, setProducts] = useState<Product[]>([])
-    const [page, setPage] = useState(1)
-    const [totalPages, setTotalPages] = useState(0)
-    const [isLoading, setIsLoading] = useState(true)
-    const [refreshSignal, setRefreshSignal] = useState(0);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [isLoading, setIsLoading] = useState(false);
+  const [filters, setFilters] = useState<Filters>({
+    search: "",
+    category: "",
+    minPrice: "",
+    maxPrice: "",
+  });
 
-    const [filters, setFilters] = useState<ProductFilters>({
-        search: "",
-        category: "",
-        minPrice: "",
-        maxPrice: ""
-    })
+  const requestIdRef = useRef(0);
 
-    const updateFilters = (newFilters: Partial<ProductFilters>) => {
-        setFilters(prev => ({ ...prev, ...newFilters }));
-        setPage(1);
+  const updateFilters = useCallback((next: Partial<Filters>) => {
+    setFilters((prev) => ({ ...prev, ...next }));
+    setPage(1);
+  }, []);
+
+  const fetchProducts = useCallback(async () => {
+    const requestId = ++requestIdRef.current;
+    setIsLoading(true);
+
+    try {
+      const params = new URLSearchParams({
+        page: String(page),
+        ...(filters.search ? { search: filters.search } : {}),
+        ...(filters.category ? { category: filters.category } : {}),
+        ...(filters.minPrice ? { minPrice: filters.minPrice } : {}),
+        ...(filters.maxPrice ? { maxPrice: filters.maxPrice } : {}),
+      });
+
+      const data = await apiRequest<ProductsApiResponse>(`/products?${params.toString()}`);
+
+      if (requestId !== requestIdRef.current) return;
+
+      const list = Array.isArray(data)
+        ? data
+        : Array.isArray(data?.products)
+          ? data.products
+          : [];
+
+      const safeList = list.filter((p) => p && (p.id || p.id) && p.name);
+
+      setProducts(safeList);
+      setTotalPages(
+        !Array.isArray(data) && typeof data?.totalPages === "number" && data.totalPages > 0
+          ? data.totalPages
+          : 1
+      );
+    } catch (error) {
+      if (requestId !== requestIdRef.current) return;
+      console.error("Erro ao carregar produtos:", error);
+      setProducts([]);
+      setTotalPages(1);
+    } finally {
+      if (requestId === requestIdRef.current) {
+        setIsLoading(false);
+      }
     }
+  }, [page, filters]);
 
-    const refresh = () => setRefreshSignal(prev => prev + 1);
+  useEffect(() => {
+    fetchProducts();
+  }, [fetchProducts]);
 
-    useEffect(() => {
-        let isMounted = true;
-        setIsLoading(true);
-
-        productService.getAll({
-            page,
-            pageSize: 15,
-            ...filters,
-        })
-            .then(res => {
-                if (isMounted) {
-                    setProducts(res.content || []);
-                    setTotalPages(res.totalPages || 0);
-                }
-            })
-            .catch(() => {
-                if (isMounted) toast.error("Erro ao carregar produtos");
-            })
-            .finally(() => {
-                if (isMounted) setIsLoading(false);
-            });
-
-        return () => { isMounted = false };
-    }, [page, filters, refreshSignal]);
-
-    return {
-        products,
-        page,
-        totalPages,
-        isLoading,
-        setPage,
-        filters,
-        updateFilters,
-        refresh
-    };
+  return { products, page, totalPages, isLoading, setPage, filters, updateFilters };
 }

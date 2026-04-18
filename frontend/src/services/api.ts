@@ -44,8 +44,17 @@ export async function apiRequest<T>(
 
         if (response.status === 204) return null as T;
 
+        const contentType = response.headers.get("content-type") || "";
         const text = await response.text();
-        return text ? JSON.parse(text) : null as T;
+
+        if (!text) return null as T;
+
+        if (contentType.includes("application/json")) {
+            return JSON.parse(text) as T;
+        }
+
+        // Se backend/proxy devolver HTML/texto em vez de JSON
+        throw new Error("Resposta inválida do servidor (esperado JSON).");
 
     } catch (error: unknown) {
         if (error instanceof Error && error.message === 'Failed to fetch') {
