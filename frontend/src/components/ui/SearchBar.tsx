@@ -1,9 +1,9 @@
 import { Search, Tag, DollarSign, ChevronDown } from "lucide-react";
-import type { ProductFilters } from "../../hooks/useProducts";
+import type { Filters } from "../../hooks/useProducts";
 
 interface SearchBarProps {
-  filters: ProductFilters;
-  onFilterChange: (newFilters: Partial<ProductFilters>) => void;
+  filters: Filters;
+  onFilterChange: (newFilters: Partial<Filters>) => void;
 }
 
 const CATEGORIES = ["Eletrônicos", "Roupas", "Alimentos", "Casa", "Outros"];

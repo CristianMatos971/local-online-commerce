@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { apiRequest } from "../services/api";
 import type { Product } from "../types/product";
 
-type Filters = {
+export type Filters = {
   search: string;
   category: string;
   minPrice: string;
