@@ -45,7 +45,7 @@ export function useProducts() {
         ...(filters.maxPrice ? { maxPrice: filters.maxPrice } : {}),
       });
 
-      const data = await apiRequest<ProductsApiResponse>(`/products?${params.toString()}`);
+      const data = await apiRequest<ProductsApiResponse>(`/api/products?${params.toString()}`);
 
       if (requestId !== requestIdRef.current) return;
 
