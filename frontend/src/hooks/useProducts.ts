@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { apiRequest } from "../services/api";
-import type { Product } from "../types/product";
+import type { Product } from "../types/Product";
 
 export type Filters = {
   search: string;
@@ -39,7 +39,7 @@ export function useProducts() {
     try {
       const params = new URLSearchParams({
         page: String(page),
-        ...(filters.search ? { search: filters.search } : {}),
+        ...(filters.search ? { query: filters.search } : {}),
         ...(filters.category ? { category: filters.category } : {}),
         ...(filters.minPrice ? { minPrice: filters.minPrice } : {}),
         ...(filters.maxPrice ? { maxPrice: filters.maxPrice } : {}),

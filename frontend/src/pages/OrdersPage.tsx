@@ -26,7 +26,7 @@ export default function OrdersPage() {
     const state = location.state as LocationState;
     const [pixData, setPixData] = useState<PixPayment | null>(state?.pixData || null);
 
-    const { isAuthenticated } = useAuth();
+    const { isAuthenticated, loading: authLoading } = useAuth();
 
     const [searchId, setSearchId] = useState("");
     const [currentOrder, setCurrentOrder] = useState<Order | null>(null);
@@ -93,7 +93,13 @@ export default function OrdersPage() {
      * Logic to load user history using the Service
      */
     useEffect(() => {
-        if (isAuthenticated) {
+        if (authLoading) {
+            return;
+        }
+
+        const token = localStorage.getItem('@LocalCommerce:token');
+
+        if (isAuthenticated && token) {
             OrderService.getMyOrders()
                 .then(orders => {
                     const validOrders = orders.filter(o => o && typeof o.id === 'string');
@@ -107,7 +113,7 @@ export default function OrdersPage() {
         } else {
             loadGuestHistory();
         }
-    }, [isAuthenticated, loadGuestHistory, orderId]);
+    }, [authLoading, isAuthenticated, loadGuestHistory, orderId]);
 
     /**
      * Initial trigger if ID comes from URL (redirect)

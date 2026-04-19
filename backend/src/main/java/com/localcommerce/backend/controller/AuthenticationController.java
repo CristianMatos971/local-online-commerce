@@ -6,12 +6,13 @@ import com.localcommerce.backend.dto.users.CompleteProfileDTO;
 import com.localcommerce.backend.dto.users.LoginResponseDTO;
 import com.localcommerce.backend.dto.users.RegisterDTO;
 import com.localcommerce.backend.dto.users.UserResponseDTO;
+import com.localcommerce.backend.exception.ConflictException;
 import com.localcommerce.backend.service.auth.TokenService;
 import com.localcommerce.backend.repository.UserRepository;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -49,7 +50,7 @@ public class AuthenticationController {
     @PostMapping("/register")
     public ResponseEntity<LoginResponseDTO> register(@RequestBody @Valid RegisterDTO data) {
         if (this.userRepository.findByEmail(data.email()) != null) {
-            return ResponseEntity.badRequest().build();
+            throw new ConflictException("E-mail já cadastrado.");
         }
 
         String encryptedPassword = new BCryptPasswordEncoder().encode(data.password());
@@ -89,7 +90,7 @@ public class AuthenticationController {
     public ResponseEntity<UserResponseDTO> getMe() {
         var auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null || auth.getPrincipal().equals("anonymousUser")) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+            throw new AuthenticationCredentialsNotFoundException("Usuário não autenticado.");
         }
         User user = (User) auth.getPrincipal();
 

@@ -3,6 +3,8 @@ package com.localcommerce.backend.service;
 import com.localcommerce.backend.domain.product.Product;
 import com.localcommerce.backend.domain.product.ProductImage;
 import com.localcommerce.backend.dto.product.ProductResponseDTO;
+import com.localcommerce.backend.exception.ExternalServiceException;
+import com.localcommerce.backend.exception.ResourceNotFoundException;
 import com.localcommerce.backend.mapper.ProductMapper;
 import com.localcommerce.backend.repository.ProductRepository;
 import com.localcommerce.backend.repository.ProductSpecification;
@@ -49,7 +51,7 @@ public class ProductService {
 
     public ProductResponseDTO findById(UUID id) {
         Product product = productRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Product not found with id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Product not found with id: " + id));
         return productMapper.toDTO(product);
     }
 
@@ -67,7 +69,7 @@ public class ProductService {
     public ProductResponseDTO updateProduct(UUID id, String name, BigDecimal price, String description,
             String category, Integer stock, List<MultipartFile> files) {
         Product product = productRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Product not found for update with id: " + id));
+            .orElseThrow(() -> new ResourceNotFoundException("Product not found for update with id: " + id));
 
         updateProductData(product, name, price, description, category, stock);
 
@@ -81,7 +83,7 @@ public class ProductService {
     @Transactional
     public void deleteProduct(UUID id) {
         Product product = productRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Product not found for deletion with id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Product not found for deletion with id: " + id));
 
         // TODO: implement a cloudinaryService.deleteImage(imageUrl) to remove images
         // from cloudinary when product is deleted
@@ -104,7 +106,7 @@ public class ProductService {
                 image.setPrimary(product.getImages().isEmpty());
                 product.addImage(image);
             } catch (IOException e) {
-                throw new RuntimeException("Failed to upload image to Cloudinary: " + e.getMessage());
+                throw new ExternalServiceException("Failed to upload image to Cloudinary: " + e.getMessage());
             }
         }
     }

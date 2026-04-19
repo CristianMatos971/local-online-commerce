@@ -8,6 +8,8 @@ import com.localcommerce.backend.dto.order.OrderItemRequestDTO;
 import com.localcommerce.backend.dto.order.OrderRequestDTO;
 import com.localcommerce.backend.dto.order.OrderResponseDTO;
 import com.localcommerce.backend.dto.order.PixPaymentDTO;
+import com.localcommerce.backend.exception.BusinessException;
+import com.localcommerce.backend.exception.ResourceNotFoundException;
 import com.localcommerce.backend.repository.OrderRepository;
 import com.localcommerce.backend.repository.OrderSpecification;
 import com.localcommerce.backend.repository.ProductRepository;
@@ -83,11 +85,11 @@ public class OrderService {
 
         for (OrderItemRequestDTO itemDTO : data.items()) {
             Product product = productRepository.findByIdForUpdate(UUID.fromString(itemDTO.productId()))
-                    .orElseThrow(() -> new RuntimeException("Product not found"));
+                    .orElseThrow(() -> new ResourceNotFoundException("Product not found"));
 
             // Safety Check: Stock validation
             if (product.getStock() < itemDTO.quantity()) {
-                throw new RuntimeException(
+                throw new BusinessException(
                         "User tried to purchase product, insuficient stock for: " + product.getName());
             }
 
@@ -111,7 +113,7 @@ public class OrderService {
         newOrder.setItems(orderItems);
 
         if (totalOrderPrice.compareTo(minOrderValue) < 0) {
-            throw new RuntimeException("O valor mínimo do pedido é R$ " + minOrderValue);
+            throw new BusinessException("O valor mínimo do pedido é R$ " + minOrderValue);
         }
 
         // Save everything
@@ -129,7 +131,7 @@ public class OrderService {
 
     public Order getOrderById(UUID id) {
         return orderRepository.findByIdWithItems(id)
-                .orElseThrow(() -> new RuntimeException("Order not found with id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Order not found with id: " + id));
     }
 
     // Get all orders for a specific logged in user

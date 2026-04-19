@@ -1,6 +1,7 @@
 package com.localcommerce.backend.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.localcommerce.backend.exception.ApiErrorResponse;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -10,6 +11,7 @@ import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
+import java.time.Instant;
 
 @Component
 public class RestAuthenticationEntryPoint implements AuthenticationEntryPoint {
@@ -28,7 +30,12 @@ public class RestAuthenticationEntryPoint implements AuthenticationEntryPoint {
 
         response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
         response.setContentType("application/json");
-  response.getWriter().write(
-    objectMapper.writeValueAsString(new ErrorResponse("Unauthorized", "Token inválido ou expirado")));
+        response.getWriter().write(objectMapper.writeValueAsString(new ApiErrorResponse(
+          Instant.now(),
+          HttpServletResponse.SC_UNAUTHORIZED,
+          "Unauthorized",
+          "Token inválido ou expirado",
+          request.getRequestURI(),
+          null)));
     }
 }

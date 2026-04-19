@@ -31,10 +31,7 @@ public class PaymentWebhookController {
         String finalId = (dataId != null) ? dataId : alternateId;
 
         if ("payment".equals(type) && finalId != null) {
-            try {
-                paymentService.processWebhook(signature, requestId, finalId);            } catch (Exception e) {
-                System.err.println("Erro ao processar webhook para o pagamento " + finalId + ": " + e.getMessage());
-            }
+            paymentService.processWebhook(signature, requestId, finalId);
         }
 
         return ResponseEntity.ok().build();

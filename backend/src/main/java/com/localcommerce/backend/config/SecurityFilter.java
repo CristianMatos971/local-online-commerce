@@ -49,11 +49,12 @@ public class SecurityFilter extends OncePerRequestFilter {
                     }
                 }
             }
-            filterChain.doFilter(request, response);
         } catch (RuntimeException e) {
             log.warn("Falha na validação do token: {}", e.getMessage());
             SecurityContextHolder.clearContext();
         }
+
+        filterChain.doFilter(request, response);
     }
 
     private String recoverToken(HttpServletRequest request) {

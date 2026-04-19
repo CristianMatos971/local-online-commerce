@@ -1,4 +1,50 @@
-const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080';
+function resolveBaseUrl(): string {
+    const configuredApiUrl = import.meta.env.VITE_API_URL?.trim();
+
+    if (import.meta.env.PROD && !configuredApiUrl) {
+        throw new Error("Configuração ausente: defina VITE_API_URL para o frontend em produção.");
+    }
+
+    return (configuredApiUrl || "http://localhost:8080").replace(/\/+$/, "");
+}
+
+const BASE_URL = resolveBaseUrl();
+
+type ApiErrorPayload = {
+    timestamp?: string;
+    status?: number;
+    error?: string;
+    message?: string;
+    path?: string;
+    details?: Record<string, string>;
+};
+
+function parseApiErrorMessage(errorText: string, fallbackMessage: string): string {
+    try {
+        const parsed = JSON.parse(errorText) as unknown;
+
+        if (Array.isArray(parsed) && parsed.length > 0) {
+            const first = parsed[0] as { message?: string };
+            return first?.message || fallbackMessage;
+        }
+
+        if (parsed && typeof parsed === "object") {
+            const payload = parsed as ApiErrorPayload;
+
+            if (payload.details && Object.keys(payload.details).length > 0) {
+                return Object.values(payload.details)[0] || payload.message || fallbackMessage;
+            }
+
+            if (payload.message) {
+                return payload.message;
+            }
+        }
+    } catch {
+        // If payload is not JSON, fall back to plain text/status.
+    }
+
+    return errorText || fallbackMessage;
+}
 
 export async function apiRequest<T>(
     endpoint: string,
@@ -25,19 +71,10 @@ export async function apiRequest<T>(
 
         if (!response.ok) {
             const errorText = await response.text();
-            let errorMessage = "Ocorreu um erro inesperado.";
-
-            try {
-                const errorJson = JSON.parse(errorText);
-                if (Array.isArray(errorJson) && errorJson.length > 0) {
-                    errorMessage = errorJson[0].message;
-                }
-                else if (errorJson.message) {
-                    errorMessage = errorJson.message;
-                }
-            } catch {
-                errorMessage = errorText || response.statusText || errorMessage;
-            }
+            const errorMessage = parseApiErrorMessage(
+                errorText,
+                response.statusText || "Ocorreu um erro inesperado."
+            );
 
             throw new Error(errorMessage);
         }

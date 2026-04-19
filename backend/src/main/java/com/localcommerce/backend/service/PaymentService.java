@@ -10,6 +10,8 @@ import com.localcommerce.backend.domain.order.OrderItem;
 import com.localcommerce.backend.domain.order.OrderStatus;
 import com.localcommerce.backend.domain.product.Product;
 import com.localcommerce.backend.dto.order.PixPaymentDTO;
+import com.localcommerce.backend.exception.ExternalServiceException;
+import com.localcommerce.backend.exception.ResourceNotFoundException;
 import com.localcommerce.backend.repository.OrderRepository;
 import com.localcommerce.backend.repository.ProductRepository;
 
@@ -75,7 +77,7 @@ public class PaymentService {
 
         } catch (MPException | MPApiException e) {
             System.err.println("Mercado Pago Error: " + e.getMessage());
-            throw new RuntimeException("Error processing PIX payment: " + e.getMessage());
+            throw new ExternalServiceException("Error processing PIX payment: " + e.getMessage());
         }
     }
 
@@ -99,7 +101,7 @@ public class PaymentService {
                     .orElseGet(() -> {
                         String orderId = payment.getExternalReference();
                         return orderRepository.findById(UUID.fromString(orderId))
-                                .orElseThrow(() -> new RuntimeException("Order not found for ID: " + orderId));
+                            .orElseThrow(() -> new ResourceNotFoundException("Order not found for ID: " + orderId));
                     });
                     
             String status = payment.getStatus();
@@ -116,7 +118,7 @@ public class PaymentService {
 
         } catch (Exception e) {
             System.err.println("Webhook processing error: " + e.getMessage());
-            throw new RuntimeException("Internal error processing webhook");
+            throw new ExternalServiceException("Internal error processing webhook");
         }
     }
 
