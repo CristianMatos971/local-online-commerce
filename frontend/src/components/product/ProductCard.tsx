@@ -8,9 +8,29 @@ type Props = {
     product: Product
 }
 
+const CATEGORY_BADGE_STYLES = [
+    "bg-sky-100 text-sky-900 ring-sky-200/70",
+    "bg-emerald-100 text-emerald-900 ring-emerald-200/70",
+    "bg-amber-100 text-amber-900 ring-amber-200/70",
+    "bg-rose-100 text-rose-900 ring-rose-200/70",
+    "bg-violet-100 text-violet-900 ring-violet-200/70",
+    "bg-teal-100 text-teal-900 ring-teal-200/70",
+];
+
+function getCategoryBadgeStyle(category: string) {
+    const hash = category
+        .toLowerCase()
+        .split("")
+        .reduce((accumulator, character) => accumulator + character.charCodeAt(0), 0);
+
+    return CATEGORY_BADGE_STYLES[hash % CATEGORY_BADGE_STYLES.length];
+}
+
 export function ProductCard({ product }: Props) {
     const { addToCart } = useCart();
     const PLACEHOLDER = '/assets/placeholder.png';
+    const category = product.category?.trim();
+    const showCategory = Boolean(category) && category.toLowerCase() !== "geral";
 
     const displayImage = product.imageUrls && product.imageUrls.length > 0
         ? product.imageUrls[0]
@@ -53,11 +73,15 @@ export function ProductCard({ product }: Props) {
                     "
                 />
 
-                <div className="absolute top-3 left-3">
-                    <span className="px-3 py-1 rounded-full bg-white/90 backdrop-blur-md text-[10px] font-black uppercase tracking-widest text-slate-900 shadow-sm">
-                        {product.category || "Geral"}
-                    </span>
-                </div>
+                {showCategory && (
+                    <div className="absolute top-3 left-3">
+                        <span
+                            className={`inline-flex items-center px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest ring-1 ring-inset backdrop-blur-md shadow-sm ${getCategoryBadgeStyle(category)}`}
+                        >
+                            {category}
+                        </span>
+                    </div>
+                )}
             </div>
 
             <div className="flex flex-col gap-2 mt-5 flex-1 px-1">

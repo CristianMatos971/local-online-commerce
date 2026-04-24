@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { apiRequest } from "../services/api";
-import type { Product } from "../types/Product";
+import type { Product } from "../types/product";
 
 export type Filters = {
   search: string;
@@ -11,7 +11,7 @@ export type Filters = {
 
 type ProductsApiResponse =
   | Product[]
-  | { products?: Product[]; totalPages?: number; page?: number };
+  | { content?: Product[]; totalPages?: number; page?: number; number?: number };
 
 export function useProducts() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -38,7 +38,8 @@ export function useProducts() {
 
     try {
       const params = new URLSearchParams({
-        page: String(page),
+        page: String(page - 1),
+        size: "10",
         ...(filters.search ? { query: filters.search } : {}),
         ...(filters.category ? { category: filters.category } : {}),
         ...(filters.minPrice ? { minPrice: filters.minPrice } : {}),
@@ -51,8 +52,8 @@ export function useProducts() {
 
       const list = Array.isArray(data)
         ? data
-        : Array.isArray(data?.products)
-          ? data.products
+        : Array.isArray(data?.content)
+          ? data.content
           : [];
 
       const safeList = list.filter((p) => p && (p.id || p.id) && p.name);
