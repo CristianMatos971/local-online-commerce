@@ -6,7 +6,7 @@ import { Footer } from "../components/layout/Footer";
 import { Search, Loader2 } from "lucide-react";
 import { PaymentInstructions } from "../components/order/PaymentInstructions";
 import { OrderCard } from "../components/order/OrderCard";
-import type { Order } from "../types/order";
+import type { Order } from "../types/Order";
 import toast from "react-hot-toast";
 import { PackageSearch, History } from "lucide-react";
 import { OrderService } from "../services/orderService";

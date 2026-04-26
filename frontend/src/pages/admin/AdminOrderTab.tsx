@@ -1,4 +1,4 @@
-import type { Order, OrderStatus } from "../../types/order";
+import type { Order, OrderStatus } from "../../types/Order";
 import Pagination from "../../components/ui/Pagination";
 import { Eye, ChevronDown } from "lucide-react";
 

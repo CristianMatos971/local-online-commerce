@@ -5,6 +5,7 @@ import com.localcommerce.backend.domain.order.OrderStatus;
 import com.localcommerce.backend.domain.order.PaymentMethod;
 import com.localcommerce.backend.domain.user.User;
 import com.localcommerce.backend.dto.order.OrderCheckoutResponseDTO;
+import com.localcommerce.backend.dto.order.OrderConfigResponseDTO;
 import com.localcommerce.backend.dto.order.OrderRequestDTO;
 import com.localcommerce.backend.dto.order.OrderResponseDTO;
 import com.localcommerce.backend.dto.order.PixPaymentDTO;
@@ -37,6 +38,12 @@ public class OrderController {
     public ResponseEntity<OrderCheckoutResponseDTO> createOrder(@RequestBody @Valid OrderRequestDTO data) {
         OrderCheckoutResponseDTO response = orderService.createOrder(data);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    // GET /api/orders/config -> Configuração pública de pedidos
+    @GetMapping("/config")
+    public ResponseEntity<OrderConfigResponseDTO> getOrderConfig() {
+        return ResponseEntity.ok(new OrderConfigResponseDTO(orderService.getMinOrderValue()));
     }
 
     // GET /api/orders/my-orders -> Histórico do usuário logado

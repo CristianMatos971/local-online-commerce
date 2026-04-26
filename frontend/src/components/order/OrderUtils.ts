@@ -1,4 +1,4 @@
-import type { OrderStatus, PaymentMethod } from "../../types/order";
+import type { OrderStatus, PaymentMethod } from "../../types/Order";
 
 export const formatOrderStatus = (status: OrderStatus | string) => {
     const statusMap: Record<string, string> = {

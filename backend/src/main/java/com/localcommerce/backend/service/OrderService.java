@@ -45,6 +45,10 @@ public class OrderService {
     @Value("${order.min-value}")
     private BigDecimal minOrderValue;
 
+    public BigDecimal getMinOrderValue() {
+        return minOrderValue;
+    }
+
     @Transactional
     public OrderCheckoutResponseDTO createOrder(OrderRequestDTO data) {
         Order newOrder = new Order();

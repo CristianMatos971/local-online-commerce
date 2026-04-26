@@ -1,8 +1,8 @@
 // src/contexts/CartContext.tsx
 import { createContext, useContext, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import type { Product } from '../types/product';
-import type { CartItem } from '../types/cart';
+import type { Product } from '../types/Product';
+import type { CartItem } from '../types/Cart';
 import toast from 'react-hot-toast';
 
 interface CartContextData {

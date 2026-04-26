@@ -1,5 +1,5 @@
 import { MessageCircle } from "lucide-react";
-import type { Order } from "../../types/order";
+import type { Order } from "../../types/Order";
 import { formatOrderStatus } from "./OrderUtils";
 
 export function OrderCard({ order }: { order: Order }) {

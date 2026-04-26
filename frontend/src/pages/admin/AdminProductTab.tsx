@@ -1,5 +1,5 @@
 import { Edit3, Trash2, Package } from "lucide-react";
-import type { Product } from "../../types/product";
+import type { Product } from "../../types/Product";
 import Pagination from "../../components/ui/Pagination";
 
 interface Props {

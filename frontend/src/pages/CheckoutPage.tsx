@@ -7,11 +7,9 @@ import { Navbar } from "../components/layout/Navbar";
 import { Footer } from "../components/layout/Footer";
 import { User, Package, Edit3, CreditCard, Banknote, QrCode, ArrowRight, Minus, Plus, Trash2 } from "lucide-react";
 import toast from "react-hot-toast";
-import type { PaymentMethod } from "../types/order";
-import type { OrderCreatePayload } from "../types/orderRequest";
-import type { AuthUser } from "../types/auth";
-
-const MIN_ORDER_VALUE = 15.00;
+import type { PaymentMethod } from "../types/Order";
+import type { OrderCreatePayload } from "../types/OrderRequest";
+import type { AuthUser } from "../types/Auth";
 
 export default function CheckoutPage() {
     const navigate = useNavigate();
@@ -20,6 +18,8 @@ export default function CheckoutPage() {
     const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("PIX");
     const [isProcessing, setIsProcessing] = useState(false);
     const [isFinished, setIsFinished] = useState(false);
+    const [minOrderValue, setMinOrderValue] = useState<number | null>(null);
+    const [isLoadingOrderConfig, setIsLoadingOrderConfig] = useState(true);
 
     // Get delivery data from either AuthContext or LocalStorage (Guest)
     const deliveryData = user || (JSON.parse(localStorage.getItem('@LocalCommerce:user') || '{}') as Partial<AuthUser>);
@@ -40,9 +40,45 @@ export default function CheckoutPage() {
         }
     }, [deliveryData, cart.length, navigate]);
 
+    useEffect(() => {
+        let isMounted = true;
+
+        const loadOrderConfig = async () => {
+            try {
+                const config = await OrderService.getOrderConfig();
+                if (isMounted) {
+                    setMinOrderValue(config.minOrderValue);
+                }
+            } catch {
+                if (isMounted) {
+                    setMinOrderValue(0);
+                    toast.error("Não foi possível carregar a configuração de pedido.");
+                }
+            } finally {
+                if (isMounted) {
+                    setIsLoadingOrderConfig(false);
+                }
+            }
+        };
+
+        loadOrderConfig();
+
+        return () => {
+            isMounted = false;
+        };
+    }, []);
+
+    const effectiveMinOrderValue = minOrderValue ?? 0;
+    const isBelowMinOrderValue = cartTotalPrice < effectiveMinOrderValue;
+
     const handlePlaceOrder = async () => {
-        if (cartTotalPrice < MIN_ORDER_VALUE) {
-            toast.error(`O valor mínimo para pedidos é R$ ${MIN_ORDER_VALUE.toFixed(2)}. Adicione mais itens!`, {
+        if (isLoadingOrderConfig) {
+            toast.error("Aguarde: carregando configuração de pedido.");
+            return;
+        }
+
+        if (isBelowMinOrderValue) {
+            toast.error(`O valor mínimo para pedidos é R$ ${effectiveMinOrderValue.toFixed(2)}. Adicione mais itens!`, {
                 icon: '🛒',
                 duration: 4000
             });
@@ -269,18 +305,18 @@ export default function CheckoutPage() {
                                 </div>
                             </div>
 
-                            {cartTotalPrice < MIN_ORDER_VALUE && (
+                            {isBelowMinOrderValue && (
                                 <div className="mb-4 p-3 bg-zinc-300/60 border border-zinc-400 rounded-xl flex items-center gap-2">
                                     <Package size={18} className="text-indigo-500 shrink-0" />
                                     <p className="text-xs text-zinc-700 font-medium">
-                                        Faltam <span className="font-bold text-indigo-500">R$ {(MIN_ORDER_VALUE - cartTotalPrice).toFixed(2)}</span> para atingir o valor mínimo de R$ {MIN_ORDER_VALUE.toFixed(2)}.
+                                        Faltam <span className="font-bold text-indigo-500">R$ {(effectiveMinOrderValue - cartTotalPrice).toFixed(2)}</span> para atingir o valor mínimo de R$ {effectiveMinOrderValue.toFixed(2)}.
                                     </p>
                                 </div>
                             )}
 
                             <button
                                 onClick={handlePlaceOrder}
-                                disabled={isProcessing || cart.length === 0 || cartTotalPrice < MIN_ORDER_VALUE}
+                                disabled={isProcessing || isLoadingOrderConfig || cart.length === 0 || isBelowMinOrderValue}
                                 className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-black py-4 rounded-xl shadow-lg shadow-indigo-600/30 flex items-center justify-center gap-2 transition-all active:scale-95 disabled:opacity-50 disabled:grayscale-[0.5] disabled:cursor-not-allowed"
                             >
                                 {isProcessing ? (

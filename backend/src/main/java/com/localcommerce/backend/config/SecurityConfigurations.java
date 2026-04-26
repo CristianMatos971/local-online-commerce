@@ -54,6 +54,7 @@ public class SecurityConfigurations {
 
                         // Order endpoints
                         .requestMatchers(HttpMethod.POST, "/api/orders").permitAll() // Guest can buy
+                        .requestMatchers(HttpMethod.GET, "/api/orders/config").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/orders/{id}").permitAll() // Guest can see success page
                         .requestMatchers("/api/orders/my-orders").authenticated()
 

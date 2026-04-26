@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { apiRequest } from '../services/api';
 import { useNavigate, useLocation } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import type { ApiUser, AuthUser, LoginResponse } from '../types/auth';
+import type { ApiUser, AuthUser, LoginResponse } from '../types/Auth';
 
 const toAuthUser = (user: ApiUser): AuthUser => ({
     id: user.id,

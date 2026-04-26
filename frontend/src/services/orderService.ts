@@ -1,7 +1,11 @@
 import { apiRequest } from "./api";
-import type { Order } from "../types/order";
+import type { Order } from "../types/Order";
 import type { OrderCheckoutResponse } from "../types/OrderCheckoutResponse";
-import type { OrderCreatePayload } from "../types/orderRequest";
+import type { OrderCreatePayload } from "../types/OrderRequest";
+
+export type OrderConfig = {
+    minOrderValue: number;
+};
 
 export const OrderService = {
     /**
@@ -32,5 +36,12 @@ export const OrderService = {
             body: JSON.stringify(payload)
         });
         return response;
+    },
+
+    /**
+     * Fetch public order configuration values
+     */
+    getOrderConfig: async (): Promise<OrderConfig> => {
+        return apiRequest<OrderConfig>("/api/orders/config");
     },
 };
