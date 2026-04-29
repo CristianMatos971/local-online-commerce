@@ -4,6 +4,8 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
+import java.security.MessageDigest;
+import java.util.Base64;
 
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.localcommerce.backend.domain.user.User;
@@ -56,6 +58,9 @@ public class Order {
     @Column(name = "payment_id")
     private String paymentId; // For PIX payments, store the Mercado Pago payment ID to check status later
 
+    @Column(unique = true, nullable = true)
+    private String trackingToken; // Secure token for public order tracking (guests)
+
     // Shipping details
     private String clientName;
     private String clientEmail;
@@ -72,4 +77,16 @@ public class Order {
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
     @JsonManagedReference // Handles JSON serialization to prevent infinite recursion
     private List<OrderItem> items;
+
+    // Generate secure tracking token for guest orders
+    public void generateTrackingToken() {
+        try {
+            String input = this.id + "|" + this.clientEmail + "|" + System.currentTimeMillis();
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            byte[] hash = digest.digest(input.getBytes());
+            this.trackingToken = Base64.getUrlEncoder().withoutPadding().encodeToString(hash);
+        } catch (Exception e) {
+            throw new RuntimeException("Erro ao gerar tracking token", e);
+        }
+    }
 }

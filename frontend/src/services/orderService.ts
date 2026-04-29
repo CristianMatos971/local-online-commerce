@@ -9,14 +9,19 @@ export type OrderConfig = {
 
 export const OrderService = {
     /**
-     * Fetch a specific order by its UUID
+     * Fetch a specific order by its UUID (with guest validation)
      */
-    async getOrderById(id: string): Promise<OrderCheckoutResponse> {
+    async getOrderById(id: string, email?: string, cpf?: string): Promise<OrderCheckoutResponse> {
         if (typeof id !== 'string' || id.includes('[object')) {
             throw new Error("ID de pedido inválido fornecido.");
         }
-        const response = await apiRequest<OrderCheckoutResponse>(`/api/orders/${id}`);
-
+        
+        let url = `/api/orders/${id}`;
+        if (email && cpf) {
+            url += `?email=${encodeURIComponent(email)}&cpf=${encodeURIComponent(cpf)}`;
+        }
+        
+        const response = await apiRequest<OrderCheckoutResponse>(url);
         return response;
     },
 
@@ -25,6 +30,23 @@ export const OrderService = {
      */
     async getMyOrders(): Promise<Order[]> {
         return apiRequest<Order[]>("/api/orders/my-orders");
+    },
+
+    /**
+     * Search for guest orders by email and CPF
+     */
+    async searchGuestOrders(email: string, cpf: string): Promise<Order[]> {
+        return apiRequest<Order[]>("/api/orders/search", {
+            method: 'POST',
+            body: JSON.stringify({ email, cpf })
+        });
+    },
+
+    /**
+     * Get order by tracking token (public access)
+     */
+    async trackOrderByToken(token: string): Promise<OrderCheckoutResponse> {
+        return apiRequest<OrderCheckoutResponse>(`/api/orders/track/${token}`);
     },
 
     /**

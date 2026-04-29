@@ -18,7 +18,7 @@ interface LocationState {
     pixData?: PixPayment;
 }
 
-type GuestOrderEntry = string | { id: string };
+type GuestOrderEntry = string | { id: string; email: string; cpf: string };
 
 export default function OrdersPage() {
     const { orderId } = useParams<{ orderId: string }>();
@@ -29,6 +29,8 @@ export default function OrdersPage() {
     const { isAuthenticated, loading: authLoading } = useAuth();
 
     const [searchId, setSearchId] = useState("");
+    const [searchEmail, setSearchEmail] = useState("");
+    const [searchCpf, setSearchCpf] = useState("");
     const [currentOrder, setCurrentOrder] = useState<Order | null>(null);
     const [history, setHistory] = useState<Order[]>([]);
     const [loading, setLoading] = useState(false);
@@ -36,18 +38,20 @@ export default function OrdersPage() {
     /**
      * Logic to fetch a single order using the Service
      */
-    const fetchSingleOrder = useCallback(async (id: string) => {
+    const fetchSingleOrder = useCallback(async (id: string, email?: string, cpf?: string) => {
         const cleanId = id.trim();
         if (!cleanId || cleanId.length < 8) return;
 
         setLoading(true);
         try {
-            const response: OrderCheckoutResponse = await OrderService.getOrderById(cleanId);
+            const response: OrderCheckoutResponse = await OrderService.getOrderById(cleanId, email, cpf);
             setCurrentOrder(response.order);
             setPixData(response.pixData);
             setSearchId("");
+            setSearchEmail("");
+            setSearchCpf("");
         } catch (err) {
-            toast.error("Pedido não encontrado.");
+            toast.error("Pedido não encontrado ou dados de acesso inválidos.");
         } finally {
             setLoading(false);
         }
@@ -62,25 +66,27 @@ export default function OrdersPage() {
 
         setLoading(true);
         const fetchedOrders: Order[] = [];
-        const activeIds: string[] = [];
+        const activeEntries: GuestOrderEntry[] = [];
 
         for (const item of savedItems) {
             try {
                 const id = typeof item === 'string' ? item : item.id;
+                const email = typeof item === 'string' ? '' : item.email;
+                const cpf = typeof item === 'string' ? '' : item.cpf;
 
                 if (!id || typeof id !== 'string' || id.includes('[object')) continue;
 
-                const response = await OrderService.getOrderById(id);
+                const response = await OrderService.getOrderById(id, email, cpf);
                 if (response.order.status !== 'DELIVERED' && response.order.status !== 'CANCELLED') {
                     fetchedOrders.push(response.order);
-                    activeIds.push(id);
+                    activeEntries.push({ id, email, cpf });
                 }
             } catch (err) {
                 console.error(`Falha ao carregar pedido do histórico local.`);
             }
         }
 
-        localStorage.setItem('@LocalCommerce:guestOrders', JSON.stringify(activeIds));
+        localStorage.setItem('@LocalCommerce:guestOrders', JSON.stringify(activeEntries));
         setHistory(fetchedOrders);
 
         if (!orderId && fetchedOrders.length > 0) {
@@ -154,22 +160,43 @@ export default function OrdersPage() {
             <Navbar />
 
             <section className="py-4">
-                <div className="container mx-auto px-4 max-w-sm">
-                    <div className="relative group">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 group-focus-within:text-indigo-500 transition-colors" size={16} />
-                        <input
-                            value={searchId}
-                            onChange={(e) => setSearchId(e.target.value)}
-                            onKeyDown={(e) => e.key === 'Enter' && fetchSingleOrder(searchId)}
-                            placeholder="Rastrear por ID..."
-                            className="w-full pl-9 pr-20 py-2.5 rounded-xl outline-none text-xs font-bold bg-zinc-300/60 border border-zinc-400 focus:bg-zinc-100 transition-all"
-                        />
-                        <button
-                            onClick={() => fetchSingleOrder(searchId)}
-                            className="absolute right-1 top-1 bottom-1 bg-zinc-700 text-white px-3 rounded-lg font-black text-[9px] uppercase tracking-tighter hover:bg-indigo-600 transition"
-                        >
-                            BUSCAR
-                        </button>
+                <div className="container mx-auto px-4 max-w-2xl">
+                    <div className="space-y-3">
+                        <div className="relative group">
+                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 group-focus-within:text-indigo-500 transition-colors" size={16} />
+                            <input
+                                value={searchId}
+                                onChange={(e) => setSearchId(e.target.value)}
+                                onKeyDown={(e) => e.key === 'Enter' && fetchSingleOrder(searchId, searchEmail, searchCpf)}
+                                placeholder="Rastrear por ID..."
+                                className="w-full pl-9 pr-20 py-2.5 rounded-xl outline-none text-xs font-bold bg-zinc-300/60 border border-zinc-400 focus:bg-zinc-100 transition-all"
+                            />
+                            <button
+                                onClick={() => fetchSingleOrder(searchId, searchEmail, searchCpf)}
+                                className="absolute right-1 top-1 bottom-1 bg-zinc-700 text-white px-3 rounded-lg font-black text-[9px] uppercase tracking-tighter hover:bg-indigo-600 transition"
+                            >
+                                BUSCAR
+                            </button>
+                        </div>
+                        
+                        {!isAuthenticated && (
+                            <div className="grid grid-cols-2 gap-2 text-xs">
+                                <input
+                                    type="email"
+                                    value={searchEmail}
+                                    onChange={(e) => setSearchEmail(e.target.value)}
+                                    placeholder="Email (para guest)"
+                                    className="col-span-2 px-3 py-2 rounded-lg outline-none font-bold bg-zinc-300/60 border border-zinc-400 focus:bg-zinc-100 transition-all"
+                                />
+                                <input
+                                    type="text"
+                                    value={searchCpf}
+                                    onChange={(e) => setSearchCpf(e.target.value)}
+                                    placeholder="CPF (para guest)"
+                                    className="col-span-2 px-3 py-2 rounded-lg outline-none font-bold bg-zinc-300/60 border border-zinc-400 focus:bg-zinc-100 transition-all"
+                                />
+                            </div>
+                        )}
                     </div>
                 </div>
             </section>

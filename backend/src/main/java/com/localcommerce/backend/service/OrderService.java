@@ -123,6 +123,12 @@ public class OrderService {
         // Save everything
         Order savedOrder = orderRepository.save(newOrder);
 
+        // Generate tracking token for guest orders (no authentication)
+        if (savedOrder.getUser() == null) {
+            savedOrder.generateTrackingToken();
+            savedOrder = orderRepository.save(savedOrder);
+        }
+
         PixPaymentDTO pixData = null;
         if (savedOrder.getPaymentMethod() == PaymentMethod.PIX) {
             pixData = paymentService.createPixPayment(savedOrder);
@@ -141,6 +147,30 @@ public class OrderService {
     // Get all orders for a specific logged in user
     public List<Order> getOrdersByUser(User user) {
         return orderRepository.findByUserIdWithItems(user.getId());
+    }
+
+    // Search for guest orders by email and CPF
+    public List<Order> searchGuestOrders(String email, String cpf) {
+        return orderRepository.findByClientEmailAndClientCpfGuest(email, cpf);
+    }
+
+    // Get order by tracking token (public access for guests)
+    public Order getOrderByTrackingToken(String token) {
+        return orderRepository.findByTrackingTokenWithItems(token)
+                .orElseThrow(() -> new ResourceNotFoundException("Invalid or expired tracking token"));
+    }
+
+    // Validate if a user or guest has access to an order
+    public boolean hasAccessToOrder(Order order, User currentUser, String guestEmail, String guestCpf) {
+        // If order belongs to a user, check if it's the same user
+        if (order.getUser() != null) {
+            return currentUser != null && order.getUser().getId().equals(currentUser.getId());
+        }
+        
+        // If order is a guest order, validate email and CPF match
+        return guestEmail != null && guestCpf != null && 
+               order.getClientEmail().equalsIgnoreCase(guestEmail) && 
+               order.getClientCpf().equals(guestCpf);
     }
 
     // Delete/Cancel Order (With stock restoration)

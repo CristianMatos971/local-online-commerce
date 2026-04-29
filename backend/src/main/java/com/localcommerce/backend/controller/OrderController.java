@@ -9,6 +9,7 @@ import com.localcommerce.backend.dto.order.OrderConfigResponseDTO;
 import com.localcommerce.backend.dto.order.OrderRequestDTO;
 import com.localcommerce.backend.dto.order.OrderResponseDTO;
 import com.localcommerce.backend.dto.order.PixPaymentDTO;
+import com.localcommerce.backend.dto.order.OrderSearchRequestDTO;
 import com.localcommerce.backend.service.OrderService;
 import com.localcommerce.backend.service.PaymentService;
 
@@ -17,6 +18,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
@@ -65,18 +67,61 @@ public class OrderController {
 
     // GET /api/orders/{id}
     @GetMapping("/{id}")
-    public ResponseEntity<OrderCheckoutResponseDTO> getOrderById(@PathVariable UUID id) {
+    public ResponseEntity<OrderCheckoutResponseDTO> getOrderById(
+            @PathVariable UUID id,
+            @RequestParam(required = false) String email,
+            @RequestParam(required = false) String cpf) {
+        
         Order order = orderService.getOrderById(id);
+        
+        // Verify access permissions
+        var auth = SecurityContextHolder.getContext().getAuthentication();
+        User currentUser = null;
+        
+        if (auth != null && auth.getPrincipal() instanceof User user) {
+            currentUser = user;
+        }
+        
+        // Validate access: owner only (user or guest with matching email/cpf)
+        if (!orderService.hasAccessToOrder(order, currentUser, email, cpf)) {
+            throw new AccessDeniedException("Você não tem permissão para acessar este pedido.");
+        }
+        
         PixPaymentDTO pixData = null;
-
         if (order.getStatus() == OrderStatus.PENDING &&
                 order.getPaymentMethod() == PaymentMethod.PIX &&
                 order.getPaymentId() != null) {
-
             pixData = paymentService.getPixPaymentData(order.getPaymentId());
         }
 
-        // Retornamos o DTO UNIFICADO
+        return ResponseEntity.ok(new OrderCheckoutResponseDTO(new OrderResponseDTO(order), pixData));
+    }
+
+    // POST /api/orders/search -> Buscar pedidos de guest por email e CPF
+    @PostMapping("/search")
+    public ResponseEntity<List<OrderResponseDTO>> searchGuestOrders(
+            @RequestBody @Valid OrderSearchRequestDTO request) {
+        
+        List<Order> orders = orderService.searchGuestOrders(request.email(), request.cpf());
+        List<OrderResponseDTO> response = orders.stream()
+                .map(OrderResponseDTO::new)
+                .toList();
+        
+        return ResponseEntity.ok(response);
+    }
+
+    // GET /api/orders/track/{token} -> Rastreamento público seguro via token
+    @GetMapping("/track/{token}")
+    public ResponseEntity<OrderCheckoutResponseDTO> trackOrderByToken(@PathVariable String token) {
+        Order order = orderService.getOrderByTrackingToken(token);
+        
+        PixPaymentDTO pixData = null;
+        if (order.getStatus() == OrderStatus.PENDING &&
+                order.getPaymentMethod() == PaymentMethod.PIX &&
+                order.getPaymentId() != null) {
+            pixData = paymentService.getPixPaymentData(order.getPaymentId());
+        }
+        
         return ResponseEntity.ok(new OrderCheckoutResponseDTO(new OrderResponseDTO(order), pixData));
     }
 }

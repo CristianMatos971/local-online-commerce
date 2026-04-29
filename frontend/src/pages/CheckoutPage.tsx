@@ -117,7 +117,11 @@ export default function CheckoutPage() {
             // simulating authentication for guests: we store the order ID in localStorage to show in their history later
             if (!isAuthenticated) {
                 const guestOrders = JSON.parse(localStorage.getItem('@LocalCommerce:guestOrders') || '[]');
-                guestOrders.push(order.id);
+                guestOrders.push({
+                    id: order.id,
+                    email: order.clientEmail,
+                    cpf: order.clientCpf
+                });
                 localStorage.setItem('@LocalCommerce:guestOrders', JSON.stringify(guestOrders));
             }
 

@@ -26,4 +26,10 @@ public interface OrderRepository extends JpaRepository<Order, UUID>, JpaSpecific
         Optional<Order> findByIdWithItems(@Param("id") UUID id); // Real unique Order ID
 
         Optional<Order> findByPaymentId(String paymentId);
+
+        @Query("SELECT o FROM orders o WHERE LOWER(o.clientEmail) = LOWER(:email) AND o.clientCpf = :cpf AND o.user IS NULL")
+        List<Order> findByClientEmailAndClientCpfGuest(@Param("email") String email, @Param("cpf") String cpf);
+
+        @Query("SELECT o FROM orders o LEFT JOIN FETCH o.items i LEFT JOIN FETCH i.product WHERE o.trackingToken = :token")
+        Optional<Order> findByTrackingTokenWithItems(@Param("token") String token);
 }
