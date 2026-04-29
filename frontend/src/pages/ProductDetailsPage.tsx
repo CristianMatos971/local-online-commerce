@@ -4,7 +4,7 @@ import { useProductDetails } from "../hooks/useProductDetails";
 import { Navbar } from "../components/layout/Navbar";
 import { Footer } from "../components/layout/Footer";
 import { ChevronLeft, ChevronRight, Minus, Plus, ShoppingCart, CreditCard, ShieldCheck, Truck } from "lucide-react";
-import toast, { Toaster } from "react-hot-toast";
+import toast from "react-hot-toast";
 import { useCart } from "../context/CartContext";
 
 export function ProductDetailsPage() {
@@ -61,7 +61,6 @@ export function ProductDetailsPage() {
 
     return (
         <div className="min-h-screen bg-zinc-200 flex flex-col font-sans">
-            <Toaster />
             <Navbar />
 
             <main className="flex-1 max-w-7xl mx-auto px-4 py-8 md:py-12 w-full">

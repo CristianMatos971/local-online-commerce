@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useAdminProducts } from "../../hooks/useAdminProducts";
 import { useAdminOrders } from "../../hooks/useAdminOrders";
-import { Toaster } from "react-hot-toast";
 import { AdminOrderTab } from "./AdminOrderTab";
 import { AdminProductTab } from "./AdminProductTab";
 import { ProductFormModal } from "../../components/product/ProductFormModal";
@@ -71,8 +70,6 @@ export function AdminPage() {
 
     return (
         <div className="min-h-screen bg-zinc-200 flex font-sans antialiased">
-            <Toaster position="top-right" />
-
             {/* Global Product Form */}
             <ProductFormModal
                 isOpen={isProductModalOpen}

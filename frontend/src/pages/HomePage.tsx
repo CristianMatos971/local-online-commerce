@@ -5,7 +5,6 @@ import Pagination from "../components/ui/Pagination"
 import { Footer } from "../components/layout/Footer"
 import { Navbar } from "../components/layout/Navbar"
 import { ProductSkeleton } from "../components/product/ProductSkeleton"
-import { Toaster } from "react-hot-toast"
 import { useMemo } from "react"
 
 export function HomePage() {
@@ -20,7 +19,6 @@ export function HomePage() {
 
   return (
     <div className="min-h-screen bg-zinc-200 flex flex-col font-sans">
-      <Toaster />
       <Navbar />
       <main className="flex-1">
         <div className="max-w-7xl mx-auto px-4 py-10">
