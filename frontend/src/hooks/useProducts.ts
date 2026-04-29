@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { apiRequest } from "../services/api";
-import type { Product } from "../types/Product";
+import type { Product } from "../types/product";
 
 export type Filters = {
   search: string;

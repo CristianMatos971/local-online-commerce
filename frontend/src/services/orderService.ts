@@ -1,7 +1,7 @@
 import { apiRequest } from "./api";
-import type { Order } from "../types/Order";
-import type { OrderCheckoutResponse } from "../types/OrderCheckoutResponse";
-import type { OrderCreatePayload } from "../types/OrderRequest";
+import type { Order } from "../types/order";
+import type { OrderCheckoutResponse } from "../types/orderCheckoutResponse";
+import type { OrderCreatePayload } from "../types/orderRequest";
 
 export type OrderConfig = {
     minOrderValue: number;

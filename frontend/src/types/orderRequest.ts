@@ -1,4 +1,4 @@
-import type { PaymentMethod } from "./Order";
+import type { PaymentMethod } from "./order";
 
 export type OrderItemRequest = {
     productId: string;

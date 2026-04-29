@@ -9,5 +9,5 @@ export type PaginatedResponse<T> = {
     number: number;            // Current page (0-indexed)
     last: boolean;             // Is it the last page?
     first: boolean;            // Is it the first page?
-    empty: boolean;            // Is the content empty?
+    empty: boolean;           // Is the content empty?
 };

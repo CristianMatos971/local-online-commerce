@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { X, Package, MapPin, Phone, Mail, User, CreditCard, RefreshCw, CheckCircle, Truck } from "lucide-react";
 import { adminService } from "../../services/adminService";
 import { formatOrderStatus } from "./OrderUtils";
-import type { Order, OrderStatus } from "../../types/Order";
+import type { Order, OrderStatus } from "../../types/order";
 import toast from "react-hot-toast";
 
 interface Props {

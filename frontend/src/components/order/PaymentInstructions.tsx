@@ -1,8 +1,8 @@
 import { QrCode, Copy, Info, CheckCircle, Truck, Clock } from "lucide-react";
 import toast from "react-hot-toast";
 import { formatPaymentMethod } from "./OrderUtils";
-import type { PixPayment } from "../../types/OrderCheckoutResponse";
-import type { PaymentMethod, OrderStatus } from "../../types/Order";
+import type { PixPayment } from "../../types/orderCheckoutResponse";
+import type { PaymentMethod, OrderStatus } from "../../types/order";
 
 type PaymentInstructionsProps = {
     total: number;

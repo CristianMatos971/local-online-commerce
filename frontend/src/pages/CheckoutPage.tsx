@@ -7,9 +7,9 @@ import { Navbar } from "../components/layout/Navbar";
 import { Footer } from "../components/layout/Footer";
 import { User, Package, Edit3, CreditCard, Banknote, QrCode, ArrowRight, Minus, Plus, Trash2 } from "lucide-react";
 import toast from "react-hot-toast";
-import type { PaymentMethod } from "../types/Order";
-import type { OrderCreatePayload } from "../types/OrderRequest";
-import type { AuthUser } from "../types/Auth";
+import type { PaymentMethod } from "../types/order";
+import type { OrderCreatePayload } from "../types/orderRequest";
+import type { AuthUser } from "../types/auth";
 
 export default function CheckoutPage() {
     const navigate = useNavigate();

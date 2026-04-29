@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { adminService } from "../services/adminService";
-import type { Order, OrderStatus } from "../types/Order";
+import type { Order, OrderStatus } from "../types/order";
 import toast from "react-hot-toast";
 
 export function useAdminOrders() {

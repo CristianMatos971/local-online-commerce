@@ -14,8 +14,8 @@ import {
     Plus
 } from "lucide-react";
 import { OrderDetailsModal } from "../../components/order/OrderDetailsModal";
-import type { Product } from "../../types/Product";
-import type { Order } from "../../types/Order";
+import type { Product } from "../../types/product";
+import type { Order } from "../../types/order";
 import SearchBar from "../../components/ui/SearchBar";
 
 export function AdminPage() {

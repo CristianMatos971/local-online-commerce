@@ -6,13 +6,13 @@ import { Footer } from "../components/layout/Footer";
 import { Search, Loader2 } from "lucide-react";
 import { PaymentInstructions } from "../components/order/PaymentInstructions";
 import { OrderCard } from "../components/order/OrderCard";
-import type { Order } from "../types/Order";
+import type { Order } from "../types/order";
 import toast from "react-hot-toast";
 import { PackageSearch, History } from "lucide-react";
 import { OrderService } from "../services/orderService";
 import { formatOrderStatus, formatPaymentMethod } from "../components/order/OrderUtils";
-import type { OrderCheckoutResponse } from "../types/OrderCheckoutResponse";
-import type { PixPayment } from "../types/OrderCheckoutResponse";
+import type { OrderCheckoutResponse } from "../types/orderCheckoutResponse";
+import type { PixPayment } from "../types/orderCheckoutResponse";
 
 interface LocationState {
     pixData?: PixPayment;
@@ -249,7 +249,7 @@ export default function OrdersPage() {
 
                                         <div className="flex flex-wrap gap-2 mb-3">
                                             <span className="bg-zinc-300/50 group-hover:bg-zinc-300/50 text-zinc-500 px-2.5 py-1 rounded-lg text-[9px] font-black uppercase tracking-wider">
-                                                {order.items.reduce((acc, item) => acc + item.quantity, 0)} Itens
+                                                {order.items.reduce((acc: number, item) => acc + item.quantity, 0)} Itens
                                             </span>
                                             <span className="bg-zinc-300/50 group-hover:bg-zinc-300/50 text-zinc-500 px-2.5 py-1 rounded-lg text-[9px] font-black uppercase tracking-wider">
                                                 {formatPaymentMethod(order.paymentMethod)}

@@ -1,9 +1,9 @@
 import { apiRequest } from "./api";
-import type { Product } from "../types/Product";
-import type { Order } from "../types/Order"; // Assuming Order is actually your OrderResponseDTO
-import type { OrderStatus } from "../types/Order";
-import type { PaginatedResponse } from "../types/PaginatedResponse";
-import type { OrderCheckoutResponse } from "../types/OrderCheckoutResponse";
+import type { Product } from "../types/product";
+import type { Order } from "../types/order"; // Assuming Order is actually your OrderResponseDTO
+import type { OrderStatus } from "../types/order";
+import type { PaginatedResponse } from "../types/paginatedResponse";
+import type { OrderCheckoutResponse } from "../types/orderCheckoutResponse";
 
 export const adminService = {
     // --- PRODUCTS ---

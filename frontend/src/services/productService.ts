@@ -1,6 +1,6 @@
 import { apiRequest } from "./api";
-import type { Product } from "../types/Product";
-import type { PaginatedResponse } from "../types/PaginatedResponse";
+import type { Product } from "../types/product";
+import type { PaginatedResponse } from "../types/paginatedResponse";
 
 export const productService = {
     // Fetch products for the Home Page
