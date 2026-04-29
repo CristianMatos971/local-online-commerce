@@ -7,16 +7,7 @@ type Props = {
 
 export function ProductGrid({ products }: Props) {
     return (
-        <div
-            className="
-                grid
-                grid-cols-2
-                gap-4
-                sm:grid-cols-3
-                md:grid-cols-4
-                lg:grid-cols-5
-            "
-        >
+        <div className="grid grid-cols-2 gap-2 p-2 md:gap-3 md:grid-cols-3 lg:gap-3 lg:grid-cols-5">
             {products
                 .filter((product) => product && (product.id || product.id) && product.name)
                 .map((product) => (

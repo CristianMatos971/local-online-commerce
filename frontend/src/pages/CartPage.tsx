@@ -119,9 +119,18 @@ export default function CartPage() {
                                 </div>
                             </div>
 
-                            <button onClick={() => handleCheckout()} className="w-full bg-indigo-600 text-white py-4 rounded-2xl font-black text-lg hover:bg-indigo-700 transition shadow-lg shadow-indigo-100">
-                                Finalizar Compra
-                            </button>
+                            <div className="space-y-3">
+                                <button onClick={() => handleCheckout()} className="w-full bg-indigo-600 text-white py-4 rounded-2xl font-black text-lg hover:bg-indigo-700 transition shadow-lg shadow-indigo-100">
+                                    Finalizar Compra
+                                </button>
+
+                                <Link
+                                    to="/orders"
+                                    className="w-full inline-flex items-center justify-center gap-2 rounded-2xl border-2 border-indigo-600 bg-indigo-50 px-4 py-4 text-indigo-700 font-black text-base hover:bg-indigo-100 transition shadow-sm"
+                                >
+                                    Meus Pedidos
+                                </Link>
+                            </div>
 
                             <Link to="/" className="flex items-center justify-center gap-2 text-zinc-400 mt-6 hover:text-indigo-600 transition font-bold text-sm">
                                 <ChevronLeft size={16} /> Continuar Comprando

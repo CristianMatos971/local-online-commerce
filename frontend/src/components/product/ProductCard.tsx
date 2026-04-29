@@ -57,26 +57,19 @@ export function ProductCard({ product }: Props) {
     return (
         <Link
             to={`/product/${product.id}`}
-            className="group relative bg-white rounded-[2rem] p-4 flex flex-col h-full hover:shadow-2xl hover:shadow-slate-200 transition-all duration-500 border border-slate-100/50"
+            className="group relative bg-white rounded-lg shadow-sm overflow-hidden flex flex-col h-full hover:shadow-md transition-shadow duration-300"
         >
-            <div className="relative w-full aspect-[4/5] rounded-[1.5rem] overflow-hidden bg-slate-50 flex items-center justify-center">
+            <div className="relative w-full aspect-square overflow-hidden bg-gray-100">
                 <img
                     src={displayImage}
                     alt={product.name}
-                    className="
-                        w-full h-full 
-                        object-contain 
-                        p-4 
-                        group-hover:scale-110 
-                        transition-transform 
-                        duration-700
-                    "
+                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                 />
 
                 {showCategory && (
-                    <div className="absolute top-3 left-3">
+                    <div className="absolute top-2 left-2">
                         <span
-                            className={`inline-flex items-center px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest ring-1 ring-inset backdrop-blur-md shadow-sm ${getCategoryBadgeStyle(category)}`}
+                            className={`inline-flex items-center px-2 py-1 rounded-full text-[9px] font-black uppercase tracking-wide ring-1 ring-inset ${getCategoryBadgeStyle(category)}`}
                         >
                             {category}
                         </span>
@@ -84,30 +77,27 @@ export function ProductCard({ product }: Props) {
                 )}
             </div>
 
-            <div className="flex flex-col gap-2 mt-5 flex-1 px-1">
-                <h3 className="font-bold text-slate-900 text-base leading-tight group-hover:text-blue-600 transition-colors line-clamp-1">
+            <div className="flex flex-col gap-2 p-3 flex-1">
+                <h3 className="font-bold text-gray-800 text-sm leading-snug line-clamp-2">
                     {product.name}
                 </h3>
 
-                <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed font-medium opacity-80">
-                    {product.description}
-                </p>
-
-                <div className="mt-auto flex items-center justify-between pt-4">
-                    <div className="flex flex-col">
-                        <span className="text-[10px] uppercase font-black text-slate-400 tracking-tighter">Preço</span>
-                        <span className="font-black text-slate-900 text-lg tracking-tight">
-                            R$ {product.price.toFixed(2)}
-                        </span>
-                    </div>
-
-                    <button
-                        onClick={handleAdd}
-                        className="flex items-center justify-center w-10 h-10 rounded-2xl bg-slate-900 text-white hover:bg-blue-600 hover:scale-110 transition-all active:scale-95 shadow-lg shadow-slate-200"
-                    >
-                        <Plus size={20} strokeWidth={3} />
-                    </button>
+                <div className="mt-auto space-y-2">
+                    <span className="font-bold text-orange-600 text-lg">
+                        R$ {product.price.toFixed(2)}
+                    </span>
+                    <p className="text-xs text-gray-500">
+                        {product.stock} vendidos
+                    </p>
                 </div>
+
+                <button
+                    onClick={handleAdd}
+                    className="flex items-center justify-center w-full gap-2 rounded-lg bg-gray-900 text-white hover:bg-orange-600 transition-colors duration-300 py-2 font-semibold text-sm"
+                >
+                    <Plus size={16} strokeWidth={2.5} />
+                    Adicionar
+                </button>
             </div>
         </Link>
     );

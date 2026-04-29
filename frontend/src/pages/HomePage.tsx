@@ -10,8 +10,6 @@ import { useMemo } from "react"
 export function HomePage() {
   const { products, page, totalPages, isLoading, setPage, filters, updateFilters } = useProducts();
 
-  const hasActiveFilters = filters.search || filters.category || filters.minPrice || filters.maxPrice;
-
   const safeProducts = useMemo(() => {
     if (!Array.isArray(products)) return [];
     return products.filter((p) => p && (p.id ?? p.id) && p.name);
@@ -34,20 +32,10 @@ export function HomePage() {
 
           <section className="bg-zinc-300/50 rounded-2xl p-5 mb-10 border border-zinc-300/60">
             <SearchBar filters={filters} onFilterChange={updateFilters} />
-            {hasActiveFilters && (
-              <div className="mt-4 flex justify-end">
-                <button
-                  onClick={() => updateFilters({ search: "", category: "", minPrice: "", maxPrice: "" })}
-                  className="text-[10px] font-black text-indigo-500 uppercase tracking-widest hover:bg-indigo-100 px-3 py-1.5 rounded-lg transition-all"
-                >
-                  Limpar Filtros
-                </button>
-              </div>
-            )}
           </section>
 
           {isLoading ? (
-            <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-5">
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 xl:gap-4">
               {[...Array(10)].map((_, i) => <ProductSkeleton key={i} />)}
             </div>
           ) : safeProducts.length > 0 ? (
