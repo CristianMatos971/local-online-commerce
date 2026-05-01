@@ -44,7 +44,10 @@ export default function OrdersPage() {
 
         setLoading(true);
         try {
-            const response: OrderCheckoutResponse = await OrderService.getOrderById(cleanId, email, cpf);
+            // Only pass email/cpf if they're non-empty
+            const validEmail = email && email.trim() ? email : undefined;
+            const validCpf = cpf && cpf.trim() ? cpf : undefined;
+            const response: OrderCheckoutResponse = await OrderService.getOrderById(cleanId, validEmail, validCpf);
             setCurrentOrder(response.order);
             setPixData(response.pixData);
             setSearchId("");
@@ -71,15 +74,20 @@ export default function OrdersPage() {
         for (const item of savedItems) {
             try {
                 const id = typeof item === 'string' ? item : item.id;
-                const email = typeof item === 'string' ? '' : item.email;
-                const cpf = typeof item === 'string' ? '' : item.cpf;
+                const email = typeof item === 'string' ? undefined : item.email;
+                const cpf = typeof item === 'string' ? undefined : item.cpf;
 
                 if (!id || typeof id !== 'string' || id.includes('[object')) continue;
 
                 const response = await OrderService.getOrderById(id, email, cpf);
                 if (response.order.status !== 'DELIVERED' && response.order.status !== 'CANCELLED') {
                     fetchedOrders.push(response.order);
-                    activeEntries.push({ id, email, cpf });
+                    // Salvar sempre com dados completos do servidor
+                    activeEntries.push({
+                        id: response.order.id,
+                        email: response.order.clientEmail,
+                        cpf: response.order.clientCpf
+                    });
                 }
             } catch (err) {
                 console.error(`Falha ao carregar pedido do histórico local.`);

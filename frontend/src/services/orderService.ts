@@ -17,7 +17,8 @@ export const OrderService = {
         }
         
         let url = `/api/orders/${id}`;
-        if (email && cpf) {
+        // Only add params if both are provided AND non-empty
+        if (email && email.trim() && cpf && cpf.trim()) {
             url += `?email=${encodeURIComponent(email)}&cpf=${encodeURIComponent(cpf)}`;
         }
         
